@@ -88,8 +88,8 @@ export default function RootLayout({
                 fontWeight: 500,
               },
               success: {
-                iconTheme: { primary: "#a30000", secondary: "#fff" },
-                style: { borderLeft: "4px solid #a30000" },
+                iconTheme: { primary: "#7c3aed", secondary: "#fff" },
+                style: { borderLeft: "4px solid #7c3aed" },
               },
               error: {
                 style: { borderLeft: "4px solid #ef4444" },

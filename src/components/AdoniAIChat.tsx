@@ -130,7 +130,7 @@ export default function AdoniAIChat() {
     <div className="fixed bottom-20 right-3 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 md:bottom-6 lg:bottom-6">
       {isOpen ? (
         <div className="w-[min(92vw,420px)] overflow-hidden rounded-[24px] border border-[#e5d6b1] bg-white/95 shadow-[0_25px_90px_rgba(0,0,0,0.18)] backdrop-blur-xl dark:border-[#334155] dark:bg-[#111827]/95">
-          <div className="flex items-center justify-between border-b border-[#f1e5c0] bg-gradient-to-r from-[#0f172a] via-[#1b2a4a] to-[#a30000] px-4 py-3 text-white dark:border-[#334155]">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white/15">
                 <img
@@ -157,7 +157,7 @@ export default function AdoniAIChat() {
           </div>
 
           <div className="flex max-h-[60vh] flex-col bg-[radial-gradient(circle_at_top_left,_rgba(163,0,0,0.04),_transparent_42%)] p-3 sm:max-h-[70vh]">
-            <div className="flex-1 space-y-3 overflow-y-auto rounded-[18px] border border-[#efe5c8] bg-white/70 p-3 shadow-inner dark:border-[#334155] dark:bg-[#0f172a]/70">
+            <div className="flex-1 space-y-3 overflow-y-auto rounded-[18px] border border-slate-200 bg-white p-3 shadow-inner">
               {messages.map((message) => (
                 <div
                   key={message.id}
@@ -166,7 +166,7 @@ export default function AdoniAIChat() {
                   <div
                     className={`max-w-[85%] rounded-2xl px-3 py-2.5 text-sm shadow-sm ${
                       message.role === "user"
-                        ? "bg-gradient-to-r from-[#a30000] to-[#c22727] text-white"
+                        ? "bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 text-white"
                         : "bg-[#f8f7f2] text-[#172033] dark:bg-[#1f2937] dark:text-[#e5e7eb]"
                     }`}
                   >
@@ -215,13 +215,13 @@ export default function AdoniAIChat() {
                   }}
                   placeholder="Ask about courses, lessons, enrollment, or support…"
                   rows={2}
-                  className="w-full resize-none rounded-2xl border border-[#d8b35f] bg-[#fffdf7] px-3 py-2.5 text-sm text-[#111827] shadow-sm outline-none transition placeholder:text-[#7c6b3d] focus:border-[#a30000] focus:ring-2 focus:ring-[#a30000]/20 dark:border-[#64748b] dark:bg-[#111827] dark:text-[#f8fafc] dark:placeholder:text-[#94a3b8]"
+                  className="w-full resize-none rounded-2xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 />
               </label>
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-r from-[#a30000] to-[#c22727] text-white shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 text-white shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Send message"
               >
                 {isLoading ? <FiLoader className="animate-spin" /> : <FiSend />}
@@ -234,7 +234,7 @@ export default function AdoniAIChat() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex items-center gap-3 rounded-full bg-gradient-to-r from-[#0f172a] via-[#1b2a4a] to-[#a30000] px-4 py-3 text-white shadow-[0_20px_60px_rgba(0,0,0,0.25)] transition hover:scale-[1.02]"
+        className="group flex items-center gap-3 rounded-full bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-4 py-3 text-white shadow-[0_20px_60px_rgba(124,58,237,0.25)] transition hover:scale-[1.02]"
       >
         <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white/15">
           <img
