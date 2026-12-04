@@ -5,8 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTheme } from "@/lib/ThemeProvider";
-import { HamburgerToggle, ThemeSwitch } from "@/components/toggle";
+import { HamburgerToggle } from "@/components/toggle";
 
 interface UserInfo {
   id: string;
@@ -17,8 +16,6 @@ interface UserInfo {
 
 export default function Navbar() {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  // theme/toggleTheme used by ThemeSwitch child component
   const [user, setUser] = useState<UserInfo | null>(null);
   const [initialized, setInitialized] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -148,8 +145,8 @@ export default function Navbar() {
     <nav
       className={`sticky top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-[#0a0a0a]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-[#dc2626]/20 shadow-lg shadow-black/30"
-          : "bg-transparent border-b border-transparent"
+          ? "bg-white/95 backdrop-blur-xl border-b border-cyan-100 shadow-lg shadow-slate-900/5"
+          : "bg-white border-b border-cyan-100"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -159,7 +156,7 @@ export default function Navbar() {
             href="/"
             className="flex items-center gap-2 shrink-0 hover:opacity-80 transition-opacity group"
           >
-            <span className="relative h-10 w-10 sm:h-12 sm:w-12 overflow-hidden rounded-full bg-logo-bg shadow-md ring-2 ring-secondary/60 group-hover:ring-secondary group-hover:shadow-lg group-hover:shadow-secondary/20 transition-all duration-300">
+            <span className="relative h-10 w-10 sm:h-12 sm:w-12 overflow-hidden rounded-full bg-white shadow-md ring-2 ring-cyan-200 group-hover:ring-violet-300 group-hover:shadow-lg group-hover:shadow-violet-200 transition-all duration-300">
               <Image
                 src="/logo-adlms.jpg"
                 alt="AD LMS"
@@ -169,10 +166,10 @@ export default function Navbar() {
               />
             </span>
             <div className="flex flex-col">
-              <span className="text-[10px] sm:text-sm md:text-base font-extrabold bg-gradient-to-r from-[#dc2626] via-[#ef4444] to-[#ff3333] bg-clip-text text-transparent tracking-tight leading-tight">
+              <span className="text-[10px] sm:text-sm md:text-base font-extrabold bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 bg-clip-text text-transparent tracking-tight leading-tight">
                 Adonay TikTok Academy
               </span>
-              <span className="text-[8px] sm:text-[10px] text-[#ef4444]/60 tracking-[0.15em] uppercase font-medium hidden sm:block">
+              <span className="text-[8px] sm:text-[10px] text-violet-700/70 tracking-[0.15em] uppercase font-medium hidden sm:block">
                 LEARN. CREATE. GROW. GO VIRAL.
               </span>
             </div>
@@ -184,37 +181,10 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-3 sm:gap-6">
               <Link
                 href="/courses"
-                className="text-xs sm:text-sm text-white/80 hover:text-[#ef4444] transition-colors font-medium relative after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-0 after:bg-[#ef4444] after:transition-all after:duration-300 hover:after:w-full"
+                className="text-xs sm:text-sm text-slate-700 hover:text-violet-700 transition-colors font-semibold relative after:absolute after:bottom-[-5px] after:left-0 after:h-[2px] after:w-0 after:bg-gradient-to-r after:from-cyan-500 after:via-violet-600 after:to-pink-500 after:transition-all after:duration-300 hover:after:w-full"
               >
                 Courses
               </Link>
-              <Link
-                href="/about"
-                className="text-xs sm:text-sm text-white/80 hover:text-[#ef4444] transition-colors font-medium relative after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-0 after:bg-[#ef4444] after:transition-all after:duration-300 hover:after:w-full"
-              >
-                About
-              </Link>
-              <Link
-                href="/testimonials"
-                className="text-xs sm:text-sm text-white/80 hover:text-[#ef4444] transition-colors font-medium relative after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-0 after:bg-[#ef4444] after:transition-all after:duration-300 hover:after:w-full"
-              >
-                Testimonials
-              </Link>
-              <Link
-                href="/faq"
-                className="text-xs sm:text-sm text-white/80 hover:text-[#ef4444] transition-colors font-medium relative after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-0 after:bg-[#ef4444] after:transition-all after:duration-300 hover:after:w-full"
-              >
-                FAQ
-              </Link>
-              <Link
-                href="/in-person-training"
-                className="text-xs sm:text-sm text-[#f5c96b] hover:text-[#ef4444] transition-colors font-semibold relative after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-0 after:bg-[#ef4444] after:transition-all after:duration-300 hover:after:w-full"
-              >
-                In-Person Training
-              </Link>
-
-              {/* ── Theme Toggle (Desktop) ─────────────── */}
-              <ThemeSwitch />
 
               {user ? (
                 /* ── Logged In: User Avatar (Desktop) ── */
@@ -225,10 +195,10 @@ export default function Navbar() {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center text-white text-xs font-bold ring-2 ring-white dark:ring-gray-700 shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 flex items-center justify-center text-white text-xs font-bold ring-2 ring-white shadow-sm">
                       {getInitials(user.fullName)}
                     </div>
-                    <span className="hidden sm:block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 max-w-[100px] truncate">
+                    <span className="hidden sm:block text-xs sm:text-sm font-medium text-slate-700 max-w-[100px] truncate">
                       {user.fullName}
                     </span>
                     <motion.svg
@@ -256,16 +226,16 @@ export default function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.96 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 py-2 z-50"
+                        className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-cyan-100 py-2 z-50"
                       >
-                        <div className="px-4 py-3 border-b border-gray-50 dark:border-gray-700">
-                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                        <div className="px-4 py-3 border-b border-slate-100">
+                          <p className="text-sm font-semibold text-slate-800 truncate">
                             {user.fullName}
                           </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500 truncate">
+                          <p className="text-xs text-slate-500 truncate">
                             {user.email}
                           </p>
-                          <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+                          <span className="inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">
                             {user.role === "admin"
                               ? "Admin"
                               : user.role === "instructor"
@@ -277,7 +247,7 @@ export default function Navbar() {
                         <Link
                           href="/dashboard"
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-cyan-50 hover:text-violet-700 transition-colors"
                         >
                           <svg
                             className="w-4 h-4 text-gray-400"
@@ -298,7 +268,7 @@ export default function Navbar() {
                         <Link
                           href="/videos"
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-cyan-50 hover:text-violet-700 transition-colors"
                         >
                           <svg
                             className="w-4 h-4 text-gray-400"
@@ -320,7 +290,7 @@ export default function Navbar() {
                           <Link
                             href="/instructor"
                             onClick={() => setDropdownOpen(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-cyan-50 hover:text-violet-700 transition-colors"
                           >
                             <svg
                               className="w-4 h-4 text-gray-400"
@@ -342,7 +312,7 @@ export default function Navbar() {
                               />
                             </svg>
                             <span>👨‍🏫 Instructor</span>
-                            <span className="ml-auto text-[10px] bg-secondary/10 text-secondary px-1.5 py-0.5 rounded">
+                            <span className="ml-auto text-[10px] bg-cyan-50 text-violet-700 px-1.5 py-0.5 rounded">
                               Dashboard
                             </span>
                           </Link>
@@ -353,7 +323,7 @@ export default function Navbar() {
                             <Link
                               href="/admin"
                               onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-cyan-50 hover:text-violet-700 transition-colors"
                             >
                               <svg
                                 className="w-4 h-4 text-gray-400"
@@ -379,39 +349,39 @@ export default function Navbar() {
                                 Dashboard
                               </span>
                             </Link>
-                            <div className="ml-7 pl-3 border-l-2 border-gray-100 dark:border-gray-700 space-y-0.5">
+                            <div className="ml-7 pl-3 border-l-2 border-cyan-100 space-y-0.5">
                               <Link
                                 href="/admin/courses"
                                 onClick={() => setDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors"
                               >
                                 📚 Courses
                               </Link>
                               <Link
                                 href="/admin/courses/new"
                                 onClick={() => setDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors"
                               >
                                 ➕ New Course
                               </Link>
                               <Link
                                 href="/admin/users"
                                 onClick={() => setDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors"
                               >
                                 👥 Users
                               </Link>
                               <Link
                                 href="/admin/registrations"
                                 onClick={() => setDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors"
                               >
                                 📝 Registrations
                               </Link>
                               <Link
                                 href="/admin/bunny-sync"
                                 onClick={() => setDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors"
                               >
                                 🐰 Bunny Sync
                               </Link>
@@ -419,7 +389,7 @@ export default function Navbar() {
                           </>
                         )}
 
-                        <div className="border-t border-gray-50 dark:border-gray-700 my-1" />
+                        <div className="border-t border-slate-100 my-1" />
 
                         <button
                           onClick={handleLogout}
@@ -449,7 +419,7 @@ export default function Navbar() {
                 <div className="hidden md:flex items-center gap-3 sm:gap-6">
                   <Link
                     href="/auth/register"
-                    className="text-xs sm:text-sm bg-gradient-to-r from-[#7f1d1d] to-[#dc2626] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg hover:shadow-lg hover:shadow-[#dc2626]/30 hover:brightness-110 transition-all font-semibold whitespace-nowrap"
+                    className="text-xs sm:text-sm bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:brightness-105 transition-all font-semibold whitespace-nowrap"
                   >
                     Get Started
                   </Link>
@@ -462,6 +432,8 @@ export default function Navbar() {
               <HamburgerToggle
                 isOpen={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                activeColor="#7c3aed"
+                inactiveColor="#334155"
               />
             </div>
           </div>
@@ -478,7 +450,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden fixed inset-0 top-14 bg-black/40 backdrop-blur-sm z-40"
+              className="md:hidden fixed inset-0 top-14 bg-slate-900/20 backdrop-blur-sm z-40"
               onClick={() => setMobileMenuOpen(false)}
             />
 
@@ -489,31 +461,26 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0, scaleY: 1 }}
               exit={{ opacity: 0, y: -20, scaleY: 0.95 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="md:hidden absolute left-0 right-0 top-full bg-[#0a0a0a]/98 backdrop-blur-xl border-b border-[#dc2626]/20 shadow-2xl shadow-black/40 z-50 overflow-hidden"
+              className="md:hidden absolute left-0 right-0 top-full bg-white/98 backdrop-blur-xl border-b border-cyan-100 shadow-2xl shadow-slate-900/10 z-50 overflow-hidden"
             >
               <div className="px-4 py-5 space-y-1">
-                {/* ── Theme Toggle ─────────────────────── */}
-                <ThemeSwitch labeled />
-
-                <div className="h-px bg-[#dc2626]/10 my-2" />
-
                 {user ? (
                   /* ── Mobile: Logged In Menu ──────────── */
                   <>
                     {/* User info card */}
-                    <div className="px-3 py-3 rounded-xl bg-gradient-to-br from-secondary/5 to-accent/5 dark:from-gray-800 dark:to-gray-800 border border-gray-100 dark:border-gray-700/50">
+                    <div className="px-3 py-3 rounded-xl bg-gradient-to-br from-cyan-50 to-violet-50 border border-cyan-100">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center text-white text-sm font-bold ring-2 ring-white dark:ring-gray-700 shadow-sm">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white shadow-sm">
                           {getInitials(user.fullName)}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                          <p className="text-sm font-semibold text-slate-800 truncate">
                             {user.fullName}
                           </p>
-                          <p className="text-xs text-gray-400 dark:text-gray-500 truncate">
+                          <p className="text-xs text-slate-500 truncate">
                             {user.email}
                           </p>
-                          <span className="inline-block mt-0.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+                          <span className="inline-block mt-0.5 text-[10px] font-medium px-2 py-0.5 rounded-full bg-white text-violet-700">
                             {user.role === "admin"
                               ? "Admin"
                               : user.role === "instructor"
@@ -523,49 +490,6 @@ export default function Navbar() {
                         </div>
                       </div>
                     </div>
-                    {/* FAQ */}
-                    <MobileMenuItem
-                      href="/faq"
-                      icon={
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
-                          />
-                        </svg>
-                      }
-                      label="FAQ"
-                      onClick={() => setMobileMenuOpen(false)}
-                    />
-
-                    {/* In-Person Training */}
-                    <MobileMenuItem
-                      href="/in-person-training"
-                      icon={
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
-                          />
-                        </svg>
-                      }
-                      label="In-Person Training"
-                      onClick={() => setMobileMenuOpen(false)}
-                    />
                     {/* My Learning */}
                     <MobileMenuItem
                       href="/dashboard"
@@ -673,7 +597,7 @@ export default function Navbar() {
                           badgeColor="primary"
                           onClick={() => setMobileMenuOpen(false)}
                         />
-                        <div className="ml-4 pl-4 border-l-2 border-gray-100 dark:border-gray-700 space-y-0.5 mb-1">
+                        <div className="ml-4 pl-4 border-l-2 border-cyan-100 space-y-0.5 mb-1">
                           <MobileSubMenuItem
                             href="/admin/courses"
                             label="📚 Courses"
@@ -703,7 +627,7 @@ export default function Navbar() {
                       </>
                     )}
 
-                    <div className="h-px bg-gray-100 dark:bg-gray-800 my-2" />
+                    <div className="h-px bg-cyan-100 my-2" />
 
                     {/* Logout */}
                     <button
@@ -729,28 +653,6 @@ export default function Navbar() {
                 ) : (
                   /* ── Mobile: Logged Out Menu ─────────── */
                   <>
-                    {/* FAQ */}
-                    <MobileMenuItem
-                      href="/faq"
-                      icon={
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
-                          />
-                        </svg>
-                      }
-                      label="FAQ"
-                      onClick={() => setMobileMenuOpen(false)}
-                    />
-
                     <MobileMenuItem
                       href="/auth/login"
                       icon={
@@ -827,15 +729,15 @@ function MobileMenuItem({
       onClick={onClick}
       className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all duration-200 group ${
         highlight
-          ? "bg-gradient-to-r from-[#5c0000] to-[#a30000] text-white shadow-md hover:shadow-lg hover:shadow-[#a30000]/25 hover:-translate-y-0.5"
-          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200"
+          ? "bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 text-white shadow-md hover:shadow-lg hover:shadow-violet-500/25 hover:-translate-y-0.5"
+          : "text-slate-700 hover:bg-cyan-50 hover:text-violet-700"
       }`}
     >
       <span
         className={`${
           highlight
             ? "text-white/90"
-            : "text-gray-400 dark:text-gray-500 group-hover:text-secondary transition-colors"
+            : "text-slate-400 group-hover:text-violet-600 transition-colors"
         }`}
       >
         {icon}
@@ -845,8 +747,8 @@ function MobileMenuItem({
         <span
           className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
             badgeColor === "secondary"
-              ? "bg-secondary/10 text-secondary"
-              : "bg-primary/10 text-primary"
+              ? "bg-cyan-50 text-cyan-800"
+              : "bg-violet-50 text-violet-800"
           }`}
         >
           {badge}
@@ -854,7 +756,7 @@ function MobileMenuItem({
       )}
       {!highlight && (
         <svg
-          className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-secondary transition-colors"
+          className="w-4 h-4 text-slate-300 group-hover:text-violet-600 transition-colors"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -885,12 +787,12 @@ function MobileSubMenuItem({
     <Link
       href={href}
       onClick={onClick}
-      className="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400 hover:text-primary hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors group"
+      className="flex items-center gap-2.5 px-3 py-2.5 text-xs text-slate-600 hover:text-violet-700 hover:bg-cyan-50 rounded-lg transition-colors group"
     >
-      <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600 group-hover:bg-secondary transition-colors" />
+      <span className="w-1 h-1 rounded-full bg-slate-300 group-hover:bg-violet-600 transition-colors" />
       <span>{label}</span>
       <svg
-        className="w-3 h-3 ml-auto text-gray-300 dark:text-gray-600 group-hover:text-secondary transition-colors"
+        className="w-3 h-3 ml-auto text-slate-300 group-hover:text-violet-600 transition-colors"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"

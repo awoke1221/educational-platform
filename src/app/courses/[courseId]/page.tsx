@@ -250,7 +250,7 @@ export default function CourseDetailPage() {
   const isLoggedIn = !!token;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.16),_transparent_45%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#140d0b_100%)] py-8">
+    <div className="academy-light-page min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.16),_transparent_45%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#140d0b_100%)] py-8">
       <div className="max-w-5xl mx-auto px-4">
         <motion.div
           className="overflow-hidden rounded-[30px] border border-[#c9952a]/20 bg-[#140d0b]/90 shadow-[0_25px_70px_rgba(0,0,0,0.28)]"

@@ -180,11 +180,11 @@ function PaymentForm() {
 
   if (loadingUser) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-        <div className="w-full max-w-2xl rounded-3xl border border-secondary/25 bg-primary/95 p-8 shadow-2xl shadow-primary-dark/30">
+      <div className="academy-light-page flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
+        <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
           <div className="flex flex-col items-center justify-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent mb-4"></div>
-            <p className="text-white/80 text-lg">Loading payment details...</p>
+            <p className="text-lg text-slate-600">Loading payment details...</p>
           </div>
         </div>
       </div>
@@ -193,8 +193,8 @@ function PaymentForm() {
 
   if (!resolvedUserId) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-        <div className="w-full max-w-2xl rounded-3xl border border-secondary/25 bg-primary/95 p-8 shadow-2xl shadow-primary-dark/30">
+      <div className="academy-light-page flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
+        <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
           <div className="text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-red-900/30 border border-red-700 rounded-full mb-4">
               <svg
@@ -214,12 +214,12 @@ function PaymentForm() {
             <h2 className="text-2xl font-bold text-red-400 mb-2">
               Authentication Required
             </h2>
-            <p className="text-white/75 mb-6">
+            <p className="mb-6 text-slate-600">
               Please log in to your account to access the payment page.
             </p>
             <button
               onClick={() => router.push("/auth/login")}
-              className="px-6 py-3 bg-gradient-to-r from-accent to-secondary text-slate-900 rounded-lg font-semibold hover:shadow-lg hover:shadow-accent/30 transition-all duration-300"
+              className="rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/30"
             >
               Go to Login
             </button>
@@ -399,22 +399,22 @@ function PaymentForm() {
   };
 
   return (
-    <div className="relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(212,168,67,0.18),transparent_32%),linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-light))] px-3 py-8 sm:px-6 sm:py-10 lg:py-12">
+    <div className="academy-light-page relative flex min-h-[calc(100vh-64px)] items-center justify-center overflow-hidden bg-gradient-to-br from-cyan-50 via-white to-violet-50 px-3 py-8 sm:px-6 sm:py-10 lg:py-12">
       {/* Animated gradient overlay */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent opacity-10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-cyan-300 opacity-10 blur-3xl animate-pulse"></div>
         <div
-          className="absolute bottom-0 left-0 w-96 h-96 bg-secondary opacity-10 rounded-full blur-3xl animate-pulse"
+          className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-pink-300 opacity-10 blur-3xl animate-pulse"
           style={{ animationDelay: "1s" }}
         ></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-3xl rounded-3xl border border-secondary/30 bg-primary/95 p-4 shadow-2xl shadow-primary-dark/40 sm:p-7 lg:p-9">
+      <div className="relative z-10 w-full max-w-3xl rounded-3xl border border-slate-200 bg-white p-4 text-slate-800 shadow-xl shadow-violet-950/5 sm:p-7 lg:p-9">
         {!success && !showStatusOnly && (
           <>
             {/* Header with icon */}
             <div className="mb-7 text-center sm:mb-8">
-              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-secondary shadow-lg shadow-accent/20 sm:h-16 sm:w-16">
+              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 shadow-lg shadow-violet-500/20 sm:h-16 sm:w-16">
                 <svg
                   className="w-8 h-8 text-white"
                   fill="none"
@@ -429,39 +429,39 @@ function PaymentForm() {
                   />
                 </svg>
               </div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-accent/80">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-violet-700">
                 Secure checkout • ደህንነቱ የተጠበቀ
               </p>
-              <h1 className="mb-2 text-2xl font-bold text-white sm:text-3xl">
+              <h1 className="mb-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                 {paymentType === "diaspora"
                   ? "PayPal checkout"
                   : "Choose how to pay"}
               </h1>
-              <p className="mx-auto max-w-md text-sm leading-6 text-white/65 sm:text-base">
+              <p className="mx-auto max-w-md text-sm leading-6 text-slate-600 sm:text-base">
                 {paymentType === "diaspora"
                   ? "Pay with PayPal or card • በ PayPal ወይም ካርድ ይክፈሉ"
                   : "Local payment • የአገር ውስጥ ክፍያ"}
               </p>
               {paymentType !== "diaspora" && (
-                <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
-                  <span className="flex items-center gap-2 text-accent">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] text-primary-dark">
+                <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  <span className="flex items-center gap-2 text-violet-700">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-cyan-600 to-violet-600 text-[10px] text-white">
                       1
                     </span>{" "}
                     Payment method
                   </span>
-                  <span className="h-px w-8 bg-white/15" />
+                  <span className="h-px w-8 bg-slate-200" />
                   <span
-                    className={step === "type-selection" ? "" : "text-accent"}
+                    className={step === "type-selection" ? "" : "text-violet-700"}
                   >
-                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[10px]">
+                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px]">
                       2
                     </span>
                     Your details
                   </span>
-                  <span className="h-px w-8 bg-white/15" />
+                  <span className="h-px w-8 bg-slate-200" />
                   <span className="hidden sm:inline">
-                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[10px]">
+                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px]">
                       3
                     </span>
                     Receipt
@@ -472,13 +472,13 @@ function PaymentForm() {
 
             {/* Local payment status and receipt context */}
             {paymentType !== "diaspora" && (
-              <div className="mb-6 rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-lg shadow-black/10 backdrop-blur sm:p-6">
+              <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-6">
                 <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="mb-1 text-sm uppercase tracking-wider text-accent">
+                    <p className="mb-1 text-sm uppercase tracking-wider text-violet-700">
                       Course • ኮርስ
                     </p>
-                    <p className="break-words text-lg font-bold text-white">
+                    <p className="break-words text-lg font-bold text-slate-900">
                       {courseLabel}
                     </p>
                   </div>
@@ -488,15 +488,15 @@ function PaymentForm() {
                     {statusLabel}
                   </span>
                 </div>
-                <div className="mb-4 flex items-end justify-between gap-4 border-b border-white/10 pb-4">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-white/45">
+                <div className="mb-4 flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Amount to pay
                   </span>
-                  <span className="text-xl font-bold text-accent sm:text-2xl">
+                  <span className="text-xl font-bold text-violet-700 sm:text-2xl">
                     {(course?.currency || "ETB") + " " + (course?.price ?? "—")}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-white/70">
+                <p className="text-sm leading-relaxed text-slate-600">
                   {courseStatus === "active"
                     ? "🎉 You already have access to this course. Continue learning from your dashboard."
                     : courseStatus === "processing"
@@ -512,11 +512,11 @@ function PaymentForm() {
                 {(courseStatus === "active" ||
                   courseStatus === "processing" ||
                   courseStatus === "rejected") && (
-                  <div className="mt-4 rounded-lg border border-secondary/15 bg-primary-dark/60 p-4">
-                    <p className="font-semibold text-accent mb-2">
+                  <div className="mt-4 rounded-xl border border-violet-100 bg-white p-4">
+                    <p className="mb-2 font-semibold text-violet-700">
                       Status • ሁኔታ
                     </p>
-                    <p className="text-sm text-white/70">
+                    <p className="text-sm text-slate-600">
                       {courseStatus === "active"
                         ? "Access is active. • መዳረሻ ክፍት ነው።"
                         : courseStatus === "processing"
@@ -533,10 +533,10 @@ function PaymentForm() {
         )}
 
         {success ? (
-          <div className="animate-fadeIn rounded-3xl border border-secondary/30 bg-gradient-to-br from-primary-light via-primary to-primary-dark p-4 shadow-xl shadow-primary-dark/30 sm:p-8">
+          <div className="animate-fadeIn rounded-3xl border border-slate-200 bg-white p-4 text-slate-800 shadow-xl shadow-violet-950/5 sm:p-8">
             {/* Success Icon */}
             <div className="text-center mb-6">
-              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-secondary to-accent text-primary-dark shadow-lg shadow-secondary/30 animate-bounce">
+              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 text-white shadow-lg shadow-violet-500/20 animate-bounce">
                 <svg
                   className="w-10 h-10"
                   fill="currentColor"
@@ -545,41 +545,41 @@ function PaymentForm() {
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
                 </svg>
               </div>
-              <h2 className="mb-1 text-2xl font-bold text-white">
+              <h2 className="mb-1 text-2xl font-bold text-slate-900">
                 Receipt sent • ደረሰኝ ተልኳል
               </h2>
-              <p className="text-white/70 text-sm">Under review • በግምገማ ላይ</p>
+              <p className="text-sm text-slate-600">Under review • በግምገማ ላይ</p>
             </div>
 
             {/* Payment Summary Card */}
-            <div className="mb-6 space-y-4 rounded-2xl border border-secondary/20 bg-white/[0.07] p-4 sm:p-6">
-              <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-3">
+            <div className="mb-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-violet-700">
                 Payment • ክፍያ
               </p>
 
-              <div className="flex flex-col gap-1 border-b border-white/10 py-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-slate-400 text-sm">Name • ስም</span>
-                <span className="text-white font-semibold text-sm text-right">
+                <span className="text-right text-sm font-semibold text-slate-800">
                   {fullName || profile?.fullName || "—"}
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1 border-b border-white/10 py-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-slate-400 text-sm">Course • ኮርስ</span>
-                <span className="text-white font-semibold text-sm text-right">
+                <span className="text-right text-sm font-semibold text-slate-800">
                   {course?.title || "Selected Course"}
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1 border-b border-white/10 py-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-slate-400 text-sm">Amount • መጠን</span>
-                <span className="text-accent font-bold text-lg">
+                <span className="text-lg font-bold text-violet-700">
                   {(course?.currency || "ETB") + " " + (course?.price ?? "—")}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-slate-400 text-sm">Status • ሁኔታ</span>
+                <span className="text-sm text-slate-500">Status • ሁኔታ</span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-900/40 border border-amber-600/50 text-amber-300 text-xs font-semibold">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                   Reviewing • በግምገማ ላይ
@@ -786,10 +786,10 @@ function PaymentForm() {
         ) : step === "type-selection" ? (
           <div className="space-y-6">
             <div className="text-center mb-8">
-              <p className="text-slate-100 text-2xl font-semibold sm:text-3xl">
+              <p className="text-2xl font-semibold text-slate-900 sm:text-3xl">
                 Select a payment method
               </p>
-              <p className="mx-auto mt-3 max-w-2xl text-slate-400 sm:text-base leading-7">
+              <p className="mx-auto mt-3 max-w-2xl text-slate-600 sm:text-base leading-7">
                 You can pay locally with Telebirr or CBE Birr, or continue to
                 PayPal for an international card payment.
               </p>
@@ -799,10 +799,10 @@ function PaymentForm() {
               <button
                 type="button"
                 onClick={() => proceedToDetails("local")}
-                className="group w-full relative flex min-h-[170px] flex-col justify-between rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 text-left shadow-xl shadow-slate-900/20 transition duration-200 ease-out hover:-translate-y-1 hover:border-accent hover:bg-slate-900 hover:shadow-accent/10"
+                className="group relative flex min-h-[170px] w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-500/10"
               >
                 <div className="flex items-start gap-4">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-400 to-amber-500 text-white transition-transform duration-200 group-hover:scale-105">
+                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white transition-transform duration-200 group-hover:scale-105">
                     <svg
                       className="h-7 w-7"
                       fill="currentColor"
@@ -812,16 +812,16 @@ function PaymentForm() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-white">
+                    <h3 className="text-xl font-semibold text-slate-900">
                       Telebirr or CBE Birr
                     </h3>
-                    <p className="mt-2 text-sm text-slate-400">
+                    <p className="mt-2 text-sm text-slate-600">
                       Local payment with receipt upload
                     </p>
                   </div>
                 </div>
 
-                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-accent">
+                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-violet-700">
                   Pay locally{" "}
                   <span className="text-lg transition-transform group-hover:translate-x-1">
                     →
@@ -832,10 +832,10 @@ function PaymentForm() {
               <button
                 type="button"
                 onClick={() => proceedToDetails("diaspora")}
-                className="group w-full relative flex min-h-[170px] flex-col justify-between rounded-2xl border border-blue-400/30 bg-gradient-to-br from-blue-950/80 to-slate-950/90 p-5 text-left shadow-xl shadow-slate-900/20 transition duration-200 ease-out hover:-translate-y-1 hover:border-blue-300 hover:shadow-blue-400/10"
+                className="group relative flex min-h-[170px] w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-pink-300 hover:shadow-lg hover:shadow-pink-500/10"
               >
                 <div className="flex items-start gap-4">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-400 to-blue-500 text-white transition-transform duration-200 group-hover:scale-105">
+                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 text-white transition-transform duration-200 group-hover:scale-105">
                     <svg
                       className="h-7 w-7"
                       fill="currentColor"
@@ -845,16 +845,16 @@ function PaymentForm() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-white">
+                    <h3 className="text-xl font-semibold text-slate-900">
                       PayPal or card
                     </h3>
-                    <p className="mt-2 text-sm text-slate-400">
+                    <p className="mt-2 text-sm text-slate-600">
                       International checkout with PayPal
                     </p>
                   </div>
                 </div>
 
-                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-blue-200">
+                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-pink-700">
                   Continue to PayPal{" "}
                   <span className="text-lg transition-transform group-hover:translate-x-1">
                     →
@@ -1314,8 +1314,8 @@ export default function PaymentPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-          <div className="w-full max-w-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl shadow-2xl p-8 border border-slate-700">
+        <div className="academy-light-page flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
+          <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
             <div className="flex flex-col items-center justify-center">
               <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent"></div>
               <p className="text-slate-300 text-lg mt-4">

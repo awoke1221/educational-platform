@@ -38,7 +38,7 @@ export default function VerifyPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12">
+    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-gradient-to-br from-cyan-50 via-white to-violet-50 px-4 py-12">
       <div className="w-full max-w-lg">
         <div className="text-center mb-6">
           <Image
@@ -61,7 +61,7 @@ export default function VerifyPage() {
             <p className="text-gray-500 text-sm">{error}</p>
           </div>
         ) : cert ? (
-          <div className="bg-surface rounded-2xl shadow-sm p-8 text-center border-2 border-secondary">
+          <div className="rounded-3xl border-2 border-violet-200 bg-white p-8 text-center shadow-xl shadow-violet-950/5">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-2xl">✓</span>
             </div>

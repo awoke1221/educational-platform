@@ -660,3 +660,108 @@ body {
 .gradient-border:hover::before {
   opacity: 1;
 }
+
+.academy-light-page {
+  color: #1e293b !important;
+  background: linear-gradient(135deg, #ecfeff 0%, #ffffff 52%, #fdf2f8 100%) !important;
+}
+
+.academy-light-page :is(
+    [class~="bg-[#0a0604]"],
+    [class~="bg-[#0a0a0a]"],
+    [class~="bg-[#080403]"],
+    [class~="bg-[#0f0b09]"],
+    [class~="bg-[#0f0a08]"],
+    [class~="bg-[#140d0b]"],
+    [class~="bg-[#1a120f]"],
+    [class~="bg-[#1a120d]"],
+    [class~="bg-[#1a1a1a]"],
+    [class~="bg-[#2a160d]"],
+    [class~="bg-[#2b2018]"],
+    [class~="bg-[#1c120d]"],
+    [class~="bg-[#22160f]"],
+    [class*="bg-slate-950"],
+    [class*="bg-slate-900"],
+    [class*="bg-slate-800"],
+    [class~="bg-primary"],
+    [class*="bg-primary/"],
+    [class~="bg-primary-dark"],
+    [class*="bg-primary-dark/"],
+    [class*="bg-white/"],
+    [class*="from-slate-950"],
+    [class*="from-slate-800"],
+    [class*="from-[#140d0b]"],
+    [class*="from-primary-dark"]
+  ) {
+  color: #1e293b !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
+
+.academy-light-page :is(
+    [class~="text-white"],
+    [class*="text-white/"],
+    [class*="text-[#f5e7c4]"],
+    [class*="text-[#fff"],
+    [class*="text-[#f5c96b]"],
+    [class*="text-[#c9952a]"],
+    [class~="text-accent"],
+    [class~="text-slate-100"],
+    [class~="text-slate-200"]
+  ) {
+  color: #334155 !important;
+}
+
+.academy-light-page :is(
+    [class*="border-[#c9952a]"],
+    [class*="border-secondary"],
+    [class*="border-slate-700"],
+    [class*="border-slate-600"],
+    [class*="border-white/"]
+  ) {
+  border-color: #e2e8f0 !important;
+}
+
+.academy-light-page :is(
+    [class*="from-[#ef4444]"],
+    [class*="from-[#5c0000]"],
+    [class*="from-[#a30000]"],
+    [class*="from-[#7f1d1d]"],
+    [class*="from-[#dc2626]"],
+    [class*="from-[#c9952a]"],
+    [class*="from-secondary"],
+    [class*="from-accent"],
+    [class*="from-primary"],
+    [class~="bg-primary"],
+    [class*="bg-primary/"]
+  ) {
+  background-image: linear-gradient(
+    100deg,
+    #0891b2,
+    #7c3aed 55%,
+    #db2777
+  ) !important;
+}
+
+.academy-light-page :is(a, button)[class*="bg-gradient"],
+.academy-light-page :is(a, button)[class*="from-"] {
+  color: #ffffff !important;
+}
+
+.academy-light-page :is(a, button) [class~="text-white"] {
+  color: #ffffff !important;
+}
+
+.academy-light-page :is(
+    [class*="hover:bg-[#c9952a]"],
+    [class*="hover:bg-secondary"]
+  ):hover {
+  background-color: #7c3aed !important;
+}
+
+.academy-light-page :is(
+    [class*="hover:text-[#ef4444]"],
+    [class*="group-hover:text-[#ef4444]"]
+  ):hover {
+  color: #7c3aed !important;
+}

@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   // ── Remove X-Powered-By header ─────────────────────────────────
   poweredByHeader: false,
 
+  async redirects() {
+    return [
+      { source: "/about", destination: "/", permanent: false },
+      { source: "/faq", destination: "/", permanent: false },
+      { source: "/testimonials", destination: "/", permanent: false },
+    ];
+  },
+
   images: {
     remotePatterns: [
       {

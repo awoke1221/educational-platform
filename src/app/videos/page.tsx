@@ -198,7 +198,7 @@ export default function VideoLibraryPage() {
 
   // ── Render ──
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="academy-light-page min-h-screen bg-[#0a0a0a]">
       {/* ── Hero Section ── */}
       <section className="relative bg-[#0a0a0a] overflow-hidden">
         <ParticleField />

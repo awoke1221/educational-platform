@@ -96,11 +96,13 @@ export default function Home() {
         lang="am"
         className="relative mx-auto flex w-full max-w-4xl flex-col items-center px-5 pb-10 pt-9 text-center sm:px-8 sm:pb-14 sm:pt-14 lg:pt-16"
       >
-        <h1 className="max-w-3xl text-[25px] font-black leading-[1.55] tracking-tight sm:text-3xl sm:leading-[1.6] md:text-4xl">
-          ከተመልካችነት ወደ ተፅዕኖ ፈጣሪነት ተሸጋገር፤ ህልምህን ወደ ተግባር ቀይር፣
-          <span className="bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 bg-clip-text text-transparent">
-            {" "}
-            ምክንያቱም ዛሬ የምትጀምረው ነገር የነገ ስኬትህ ነው!
+        <h1 className="max-w-3xl text-[24px] font-black leading-[1.5] tracking-tight sm:text-3xl sm:leading-[1.55] md:text-4xl">
+          <span className="block">📱 ስክሮል ማድረግ ይብቃህ!</span>
+          <span className="block bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 bg-clip-text text-transparent">
+            🚀 ተማር፣ ፍጠር፣ እደግ!
+          </span>
+          <span className="mt-1 block">
+            ከተመልካችነት ወደ ተፅዕኖ ፈጣሪነት ተሸጋገር!
           </span>
         </h1>
 

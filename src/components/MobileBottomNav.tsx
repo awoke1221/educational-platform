@@ -57,8 +57,8 @@ export default function MobileBottomNav() {
       label: "Home",
       icon: (active: boolean) => (
         <svg
-          className={`w-6 h-6 ${active ? "text-secondary" : "text-gray-600"}`}
-          fill={active ? "#a30000" : "none"}
+          className={`w-6 h-6 ${active ? "text-cyan-600" : "text-slate-500"}`}
+          fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
@@ -76,8 +76,8 @@ export default function MobileBottomNav() {
       label: "Courses",
       icon: (active: boolean) => (
         <svg
-          className={`w-6 h-6 ${active ? "text-secondary" : "text-gray-600"}`}
-          fill={active ? "#a30000" : "none"}
+          className={`w-6 h-6 ${active ? "text-violet-600" : "text-slate-500"}`}
+          fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
@@ -86,44 +86,6 @@ export default function MobileBottomNav() {
             strokeLinejoin="round"
             strokeWidth={2}
             d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-          />
-        </svg>
-      ),
-    },
-    {
-      path: "/testimonials",
-      label: "Reviews",
-      icon: (active: boolean) => (
-        <svg
-          className={`w-6 h-6 ${active ? "text-secondary" : "text-gray-600"}`}
-          fill={active ? "#a30000" : "none"}
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
-          />
-        </svg>
-      ),
-    },
-    {
-      path: "/about",
-      label: "About",
-      icon: (active: boolean) => (
-        <svg
-          className={`w-6 h-6 ${active ? "text-secondary" : "text-gray-600"}`}
-          fill={active ? "#a30000" : "none"}
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
       ),
@@ -138,15 +100,15 @@ export default function MobileBottomNav() {
               src={user.profileImage}
               alt="Profile"
               onError={() => setUserImageFailed(true)}
-              className={`w-6 h-6 rounded-full ${active ? "ring-2 ring-secondary" : ""}`}
+              className={`w-6 h-6 rounded-full ${active ? "ring-2 ring-violet-500 ring-offset-2" : ""}`}
             />
           );
         }
 
         return (
           <svg
-            className={`w-6 h-6 ${active ? "text-secondary" : "text-gray-600"}`}
-            fill={active ? "#a30000" : "none"}
+            className={`w-6 h-6 ${active ? "text-violet-600" : "text-slate-500"}`}
+            fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
           >
@@ -163,7 +125,7 @@ export default function MobileBottomNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-lg z-50">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-cyan-100 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] z-50">
       <div className="flex items-center justify-around">
         {navItems.map((item) => {
           const active = isActive(item.path);
@@ -173,13 +135,13 @@ export default function MobileBottomNav() {
               href={item.path}
               className={`flex-1 flex flex-col items-center justify-center py-3 px-2 transition-colors ${
                 active
-                  ? "bg-accent-warm dark:bg-gray-700 text-secondary"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  ? "bg-gradient-to-b from-cyan-50 via-violet-50 to-white text-violet-700"
+                  : "text-slate-600 hover:bg-cyan-50/60 hover:text-cyan-700"
               }`}
             >
               {item.icon(active)}
               <span
-                className={`text-xs mt-1 text-center ${active ? "text-[#a30000] font-semibold" : "text-gray-600 dark:text-gray-400"}`}
+                className={`text-xs mt-1 text-center ${active ? "bg-gradient-to-r from-cyan-700 via-violet-700 to-pink-600 bg-clip-text text-transparent font-bold" : "text-slate-600"}`}
               >
                 {item.label}
               </span>

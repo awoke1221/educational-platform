@@ -248,7 +248,7 @@ export default function InPersonTrainingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.18),_transparent_40%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#0f0b09_100%)] px-3 py-6 sm:px-4 sm:py-10 lg:px-6 lg:py-12 text-white">
+    <div className="academy-light-page min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.18),_transparent_40%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#0f0b09_100%)] px-3 py-6 sm:px-4 sm:py-10 lg:px-6 lg:py-12 text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
         <div className="overflow-hidden rounded-[24px] border border-[#5c0000]/20 bg-[#0f0b09]/95 p-4 shadow-[0_25px_70px_rgba(0,0,0,0.28)] sm:rounded-[32px] sm:p-6 lg:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

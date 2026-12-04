@@ -106,12 +106,12 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-[#0a0604]">
-      <div className="w-full max-w-md rounded-[24px] border border-[#c9952a]/20 bg-[#0f0b09]/95 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-sm">
-        <h1 className="mb-2 text-center text-2xl font-bold bg-gradient-to-r from-[#ef4444] via-[#c9952a] to-[#f5c96b] bg-clip-text text-transparent">
+    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-gradient-to-br from-cyan-50 via-white to-violet-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
+        <h1 className="mb-2 bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 bg-clip-text text-center text-2xl font-bold text-transparent">
           ይመዝገቡ
         </h1>
-        <p className="mb-6 text-center text-sm font-medium text-[#f5e7c4]/85">
+        <p className="mb-6 text-center text-sm font-medium text-slate-600">
           {showEmailForm ? "በኢሜል ይመዝገቡ" : "Google በመጠቀም ይመዝገቡ"}
         </p>
 
@@ -124,7 +124,7 @@ function RegisterForm() {
         {showEmailForm ? (
           <form onSubmit={handleEmailRegister} className="space-y-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#f5c96b]">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Full Name *
               </label>
               <input
@@ -133,12 +133,12 @@ function RegisterForm() {
                 value={form.fullName}
                 onChange={handleChange}
                 placeholder="Your full name"
-                className="w-full rounded-lg border border-[#c9952a]/40 bg-[#140d0b] px-3 py-2.5 text-sm text-[#fff8eb] placeholder:text-[#8a7a5e] outline-none transition focus:border-[#ef4444] focus:ring-2 focus:ring-[#ef4444]/25"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#f5c96b]">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Email *
               </label>
               <input
@@ -147,12 +147,12 @@ function RegisterForm() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="your@email.com"
-                className="w-full rounded-lg border border-[#c9952a]/40 bg-[#140d0b] px-3 py-2.5 text-sm text-[#fff8eb] placeholder:text-[#8a7a5e] outline-none transition focus:border-[#ef4444] focus:ring-2 focus:ring-[#ef4444]/25"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#f5c96b]">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Phone Number *
               </label>
               <input
@@ -161,12 +161,12 @@ function RegisterForm() {
                 value={form.phoneNumber}
                 onChange={handleChange}
                 placeholder="+251911111111"
-                className="w-full rounded-lg border border-[#c9952a]/40 bg-[#140d0b] px-3 py-2.5 text-sm text-[#fff8eb] placeholder:text-[#8a7a5e] outline-none transition focus:border-[#ef4444] focus:ring-2 focus:ring-[#ef4444]/25"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#f5c96b]">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Password *
               </label>
               <input
@@ -175,12 +175,12 @@ function RegisterForm() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Min 8 characters"
-                className="w-full rounded-lg border border-[#c9952a]/40 bg-[#140d0b] px-3 py-2.5 text-sm text-[#fff8eb] placeholder:text-[#8a7a5e] outline-none transition focus:border-[#ef4444] focus:ring-2 focus:ring-[#ef4444]/25"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#f5c96b]">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Confirm Password *
               </label>
               <input
@@ -189,14 +189,14 @@ function RegisterForm() {
                 value={form.confirmPassword}
                 onChange={handleChange}
                 placeholder="Repeat password"
-                className="w-full rounded-lg border border-[#c9952a]/40 bg-[#140d0b] px-3 py-2.5 text-sm text-[#fff8eb] placeholder:text-[#8a7a5e] outline-none transition focus:border-[#ef4444] focus:ring-2 focus:ring-[#ef4444]/25"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 required
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-gradient-to-r from-[#ef4444] via-[#a30000] to-[#c9952a] py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4444]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[#c9952a]/30 disabled:opacity-50"
+              className="w-full rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-violet-500/30 disabled:opacity-50"
             >
               {loading ? "በመመዝገብ ላይ..." : "ይመዝገቡ"}
             </button>
@@ -206,7 +206,7 @@ function RegisterForm() {
                 setShowEmailForm(false);
                 setError("");
               }}
-              className="w-full text-center text-sm text-[#f5c96b]/80 transition-colors hover:text-[#ef4444]"
+              className="w-full text-center text-sm text-violet-700 transition-colors hover:text-pink-600"
             >
               ← Back to Google sign up
             </button>
@@ -217,7 +217,7 @@ function RegisterForm() {
               type="button"
               disabled={loading}
               onClick={handleGoogleSignIn}
-              className="w-full inline-flex items-center justify-center gap-3 rounded-full border border-[#c9952a]/30 bg-[#1a120f] py-3 text-sm font-semibold text-[#fff7eb] shadow-sm transition hover:bg-[#231714] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
             >
               <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/90 p-1 shadow-sm">
                 <Image
@@ -233,17 +233,17 @@ function RegisterForm() {
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[#c9952a]/30" />
+                <div className="w-full border-t border-slate-200" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-[#0f0b09] px-3 text-[#f5c96b]/70">or</span>
+                <span className="bg-white px-3 text-slate-400">or</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setShowEmailForm(true)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#c9952a]/30 bg-[#1a120f] py-2.5 text-sm font-medium text-[#fff8eb] transition hover:bg-[#231714]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               <svg
                 className="h-4 w-4"
@@ -263,11 +263,11 @@ function RegisterForm() {
           </>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#f5e7c4]/85">
+        <p className="mt-6 text-center text-sm text-slate-600">
           መለያ አለዎት?{" "}
           <Link
             href="/auth/login"
-            className="font-medium text-[#f5c96b] hover:text-[#ef4444] hover:underline"
+            className="font-medium text-violet-700 hover:text-pink-600 hover:underline"
           >
             ይግቡ
           </Link>

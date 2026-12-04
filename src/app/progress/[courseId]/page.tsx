@@ -104,7 +104,7 @@ export default function ProgressPage() {
   return (
     <>
       <ConfettiEffect active={showConfetti} duration={4000} />
-      <div className="min-h-screen bg-[#0a0a0a]">
+      <div className="academy-light-page min-h-screen bg-[#0a0a0a]">
         {/* Header */}
         <div className="bg-[#0a0a0a] text-white relative overflow-hidden">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#dc2626]/8 rounded-full blur-[80px] pointer-events-none" />

@@ -69,9 +69,9 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <AdoniAIChat />
-          <footer className="bg-gradient-to-r from-[#0a0a0a] via-[#111111] to-[#1a1a1a] border-t border-[#a30000]/20 py-8 sm:py-10 mt-auto">
+          <footer className="mt-auto border-t border-slate-200 bg-white py-3 sm:py-4">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <p className="text-xs sm:text-sm bg-gradient-to-r from-[#a30000] to-[#d40000] bg-clip-text text-transparent font-semibold tracking-wide">
+              <p className="text-[11px] font-medium tracking-wide text-slate-500 sm:text-xs">
                 © 2026 Adonay TikTok Academy
               </p>
             </div>

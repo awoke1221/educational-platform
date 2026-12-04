@@ -117,7 +117,7 @@ export default function InstructorDashboard() {
   if (!token) return null;
 
   return (
-    <div className="min-h-screen bg-[#0a0604] dark:bg-gray-900">
+    <div className="academy-light-page min-h-screen bg-[#0a0604] dark:bg-gray-900">
       {/* Header */}
       <div className="bg-[#0a0604] text-white relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#a30000]/8 rounded-full blur-[80px] pointer-events-none" />
