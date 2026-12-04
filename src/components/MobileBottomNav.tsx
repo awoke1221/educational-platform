@@ -125,7 +125,7 @@ export default function MobileBottomNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-cyan-100 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] z-50">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-cyan-100 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] z-50 pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-around">
         {navItems.map((item) => {
           const active = isActive(item.path);

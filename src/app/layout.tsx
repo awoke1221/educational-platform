@@ -60,7 +60,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://iframe.mediadelivery.net" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${cormorant.variable} min-h-full flex flex-col pb-20 md:pb-0`}
+        className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${cormorant.variable} min-h-full flex flex-col pb-[calc(4.25rem_+_env(safe-area-inset-bottom))] md:pb-0`}
       >
         <ThemeProvider>
           <ServiceWorkerRegister />

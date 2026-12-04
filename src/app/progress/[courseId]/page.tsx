@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { authFetchJson } from "@/lib/utils/auth-fetch";
 import { cachedAuthFetchJson } from "@/lib/utils/cache";
 import { formatDuration } from "@/lib/utils/common";
 import { ProgressRing } from "@/components/ProgressRing";
@@ -13,6 +12,7 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/AnimatedSection";
+import AcademyLoader from "@/components/AcademyLoader";
 
 interface Lecture {
   id: string;
@@ -38,7 +38,7 @@ export default function ProgressPage() {
   const { courseId } = useParams<{ courseId: string }>();
   const [data, setData] = useState<CourseProgress | null>(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
@@ -64,6 +64,8 @@ export default function ProgressPage() {
       .finally(() => setLoading(false));
   }, [courseId]);
 
+  if (token === null || (token && loading))
+    return <AcademyLoader label="የእድገት መረጃዎ በመጫን ላይ ነው..." />;
   if (!token)
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
@@ -80,16 +82,6 @@ export default function ProgressPage() {
             ግባ
           </Link>
         </motion.div>
-      </div>
-    );
-  if (loading)
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <motion.div
-          className="w-12 h-12 border-4 border-primary/20 border-t-secondary rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        />
       </div>
     );
   if (!data)

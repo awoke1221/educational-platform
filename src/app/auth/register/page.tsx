@@ -2,6 +2,7 @@
 import { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import AcademyLoader from "@/components/AcademyLoader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/db/supabase";
 import { authFetchJson } from "@/lib/utils/auth-fetch";
@@ -281,7 +282,7 @@ export default function RegisterPage() {
   return (
     <Suspense
       fallback={
-        <div className="text-center py-20 text-gray-500">በመጫን ላይ...</div>
+        <AcademyLoader label="የምዝገባ ገጹ በመጫን ላይ ነው..." />
       }
     >
       <RegisterForm />

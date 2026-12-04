@@ -11,6 +11,7 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/AnimatedSection";
+import AcademyLoader from "@/components/AcademyLoader";
 
 interface CourseInfo {
   id: string;
@@ -165,7 +166,7 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [inPersonRegistrations, setInPersonRegistrations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState<string | null>(null);
 
   const pendingCount = enrollments.filter(
     (enr) =>
@@ -176,12 +177,20 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const t = localStorage.getItem("token");
+    setToken(t || "");
     if (!t) return;
 
     const storedUser = localStorage.getItem("user");
-    const fallbackProfile = storedUser ? JSON.parse(storedUser) : null;
+    let fallbackProfile: UserProfile | null = null;
+    if (storedUser) {
+      try {
+        fallbackProfile = JSON.parse(storedUser);
+      } catch (error) {
+        console.warn("Stored profile data is invalid", error);
+        localStorage.removeItem("user");
+      }
+    }
 
-    setToken(t);
     setProfile(fallbackProfile);
 
     Promise.all([
@@ -196,11 +205,8 @@ export default function DashboardPage() {
       authFetchJson("/api/user/profile", { method: "GET" }).then(
         (result) => result.data,
       ),
-      authFetchJson("/api/in-person-training", { method: "GET" }).then(
-        (result) => result.data,
-      ),
     ])
-      .then(([enr, st, profileResult, inPersonResult]) => {
+      .then(([enr, st, profileResult]) => {
         setEnrollments(enr.data?.data || []);
         setStats(st.data);
 
@@ -209,16 +215,25 @@ export default function DashboardPage() {
         if (userData) {
           setProfile(userData);
         }
-
-        setInPersonRegistrations(inPersonResult?.data || []);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error("Failed to load dashboard data", error);
         if (fallbackProfile) {
           setProfile(fallbackProfile);
         }
       })
       .finally(() => setLoading(false));
+
+    authFetchJson("/api/in-person-training", { method: "GET" })
+      .then((result) => setInPersonRegistrations(result.data?.data || []))
+      .catch((error) =>
+        console.warn("Failed to load in-person training registrations", error),
+      );
   }, []);
+
+  if (token === null || (token && loading)) {
+    return <AcademyLoader label="የመማሪያ መረጃዎ በመጫን ላይ ነው..." />;
+  }
 
   if (!token) {
     return (
@@ -270,20 +285,6 @@ export default function DashboardPage() {
       </div>
     );
   }
-
-  if (loading)
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <div className="text-center">
-          <motion.div
-            className="w-12 h-12 border-4 border-primary/20 border-t-secondary rounded-full mx-auto mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p className="text-gray-500 dark:text-gray-400">Loading...</p>
-        </div>
-      </div>
-    );
 
   const statsData = [
     {

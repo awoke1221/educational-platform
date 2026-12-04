@@ -87,7 +87,7 @@ function TrailerVideoPlayer() {
 
 export default function Home() {
   return (
-    <div className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-cyan-50/50 text-slate-950">
+    <div className="relative bg-gradient-to-br from-slate-50 via-white to-cyan-50/50 text-slate-950">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.12),transparent_42%)]"

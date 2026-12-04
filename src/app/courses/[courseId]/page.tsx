@@ -7,6 +7,7 @@ import { authFetchJson } from "@/lib/utils/auth-fetch";
 import { cachedFetch } from "@/lib/utils/cache";
 import CourseReviews from "@/components/CourseReviews";
 import ExpandableDescription from "@/components/ExpandableDescription";
+import AcademyLoader from "@/components/AcademyLoader";
 import { formatDuration } from "@/lib/utils/common";
 
 interface CourseDetail {
@@ -232,16 +233,7 @@ export default function CourseDetailPage() {
         ? formatDurationHoursMinutes(course.duration)
         : "0 min";
 
-  if (loading)
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <motion.div
-          className="w-12 h-12 border-4 border-primary/20 border-t-secondary rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        />
-      </div>
-    );
+  if (loading) return <AcademyLoader label="ኮርሱ በመጫን ላይ ነው..." />;
   if (!course)
     return (
       <div className="text-center text-gray-400 py-20">Course not found</div>
