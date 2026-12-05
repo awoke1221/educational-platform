@@ -131,33 +131,27 @@ export default function CourseDetailPage() {
     Promise.all(promises).finally(() => setLoading(false));
   }, [courseId, token]);
 
-  const levelLabels: Record<string, string> = {
-    beginner: "Advanced",
-    intermediate: "Advanced",
-    advanced: "Advanced",
-  };
-
   const getCourseStatus = () => {
     if (isEnrolled) {
       return {
-        label: "Active access",
+        label: "ኮርሱን መማር ይችላሉ",
         styles: "bg-emerald-100 text-emerald-800",
       };
     }
     if (pendingEnrollment) {
       return {
-        label: "Pending payment review",
+        label: "ክፍያው በግምገማ ላይ ነው",
         styles: "bg-amber-100 text-amber-800",
       };
     }
     if (rejectedEnrollment) {
       return {
-        label: "Payment rejected",
+        label: "ክፍያው ውድቅ ሆኗል",
         styles: "bg-red-100 text-red-800",
       };
     }
     return {
-      label: "Open for enrollment",
+      label: "ለምዝገባ ክፍት ነው",
       styles: "bg-slate-100 text-slate-800",
     };
   };
@@ -165,13 +159,15 @@ export default function CourseDetailPage() {
   const courseStatus = getCourseStatus();
 
   function formatDurationHoursMinutes(seconds: number): string {
-    if (!seconds || seconds <= 0) return "0 min";
+    if (!seconds || seconds <= 0) return "0 ደቂቃ";
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     if (hours > 0) {
-      return minutes > 0 ? `${hours} hr ${minutes} min` : `${hours} hr`;
+      return minutes > 0
+        ? `${hours} ሰዓት ${minutes} ደቂቃ`
+        : `${hours} ሰዓት`;
     }
-    return `${minutes} min`;
+    return `${minutes} ደቂቃ`;
   }
 
   // Group lectures into chapters based on title prefix (e.g. "Chapter 1 - ..." or "Podcasts - ...")
@@ -231,7 +227,7 @@ export default function CourseDetailPage() {
       ? formatDurationHoursMinutes(actualTotalDuration)
       : course?.duration && course.duration > 0
         ? formatDurationHoursMinutes(course.duration)
-        : "0 min";
+        : "0 ደቂቃ";
 
   if (loading) return <AcademyLoader label="ኮርሱ በመጫን ላይ ነው..." />;
   if (!course)
@@ -239,296 +235,255 @@ export default function CourseDetailPage() {
       <div className="text-center text-gray-400 py-20">Course not found</div>
     );
 
-  const isLoggedIn = !!token;
+  const courseCurrency = course.currency || "ETB";
+  const coursePriceLabel = `${course.price.toLocaleString()} ${
+    courseCurrency === "ETB" ? "ብር" : courseCurrency
+  }`;
 
   return (
-    <div className="academy-light-page min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.16),_transparent_45%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#140d0b_100%)] py-8">
-      <div className="max-w-5xl mx-auto px-4">
-        <motion.div
-          className="overflow-hidden rounded-[30px] border border-[#c9952a]/20 bg-[#140d0b]/90 shadow-[0_25px_70px_rgba(0,0,0,0.28)]"
-          initial={{ opacity: 0, y: 20 }}
+    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-white to-pink-50 py-6 text-slate-900 sm:py-10">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <motion.article
+          className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-violet-950/5"
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.35 }}
         >
-          <div className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(195,115,15,0.2),_transparent_35%),linear-gradient(135deg,_#0b0705_0%,_#150d0a_45%,_#1d120d_100%)] p-8 text-white">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[240px] bg-[#a30000]/10 rounded-full blur-[90px] pointer-events-none" />
-            <motion.span
-              className="inline-block rounded-full border border-[#f5c96b]/30 bg-white/10 px-3 py-1 text-xs font-medium text-[#f5e7c4] backdrop-blur-sm"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              {levelLabels[course.level] || course.level}
-            </motion.span>
+          <header className="relative isolate overflow-hidden bg-gradient-to-br from-cyan-700 via-violet-700 to-pink-600 px-6 py-8 text-white sm:px-10 sm:py-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-20 -top-28 -z-10 h-72 w-72 rounded-full bg-white/10 blur-3xl"
+            />
+            <p className="text-sm font-semibold tracking-wide text-white/80">
+              Adonay TikTok Academy
+            </p>
             <motion.h1
-              className="mt-4 mb-2 text-2xl font-bold sm:text-3xl"
-              initial={{ opacity: 0, y: 10 }}
+              className="mt-3 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-4xl"
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
+              transition={{ delay: 0.08 }}
             >
               {course.title}
             </motion.h1>
-            <motion.p
-              className="text-sm text-[#f5e7c4]/80"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              {course.instructor?.fullName}
-            </motion.p>
-            <div className="mt-4 flex flex-wrap gap-4 text-sm text-[#f5e7c4]/80">
-              <span>{actualLectureCount} videos</span>
-              <span>{actualDurationLabel}</span>
-              <span>{course.enrollmentCount} learners</span>
-              <span className="font-bold text-[#f5c96b]">
-                {course.price.toLocaleString()} {course.currency || "ETB"}
-              </span>
-            </div>
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <span
-                  className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${courseStatus.styles}`}
-                >
-                  {courseStatus.label}
-                </span>
-                {pendingEnrollment && paymentDetails && (
-                  <span className="text-[11px] text-white/70">
-                    {paymentDetails.paymentMethod || "Unknown method"} •{" "}
-                    {paymentDetails.amount} {paymentDetails.currency || "ETB"}
-                  </span>
-                )}
-                {rejectedEnrollment && (
-                  <span className="text-[11px] text-red-200">
-                    Payment rejected • ክፍያው ውድቅ ሆኗል
-                  </span>
-                )}
-              </div>
-            </div>
-            {isEnrolled ? (
-              <Link
-                href={
-                  course.lectures?.length > 0
-                    ? `/courses/${courseId}/lectures/${course.lectures[0].id}`
-                    : `/progress/${courseId}`
-                }
-                className="mt-4 inline-block rounded-lg bg-gradient-to-r from-[#a30000] to-[#c9952a] px-8 py-3 font-semibold text-white transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#c9952a]/25"
-              >
-                Continue learning • መማር ይቀጥሉ
-              </Link>
-            ) : pendingEnrollment ? (
-              <div className="mt-4 inline-flex flex-col items-center justify-center bg-[#FFF7ED] border border-[#FBBF24] text-[#B45309] px-8 py-3 rounded-lg font-semibold">
-                <span>Pending review • በግምገማ ላይ</span>
-                {paymentDetails && (
-                  <span className="text-[10px] font-normal mt-1">
-                    {paymentDetails.paymentMethod} receipt submitted{" "}
-                    {paymentDetails.amount} {paymentDetails.currency}
-                  </span>
-                )}
-              </div>
-            ) : rejectedEnrollment ? (
-              <div className="mt-4 flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={() => {
-                    router.push(
-                      `/auth/register/payment?${userId ? `userId=${userId}&` : ""}courseId=${courseId}&redirect=/courses/${courseId}`,
-                    );
-                  }}
-                  className="bg-white text-red-600 px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition-all"
-                >
-                  Re-submit • እንደገና ይክፈሉ
-                </button>
-              </div>
-            ) : (
-              <div className="mt-4 flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={() => {
-                    if (!token) {
-                      router.push(
-                        `/auth/register?redirect=${encodeURIComponent(
-                          `/auth/register/payment?courseId=${courseId}&redirect=/courses/${courseId}`,
-                        )}`,
-                      );
-                    } else if (isAdmin) {
-                      router.push(`/courses/${courseId}`);
-                    } else {
-                      router.push(
-                        `/auth/register/payment?${userId ? `userId=${userId}&` : ""}courseId=${courseId}&redirect=/courses/${courseId}`,
-                      );
-                    }
-                  }}
-                  disabled={enrolling}
-                  className="rounded-lg border-2 border-[#c9952a] px-8 py-3 font-semibold text-[#f5c96b] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#c9952a] hover:text-white hover:shadow-lg hover:shadow-[#c9952a]/25 disabled:opacity-50"
-                >
-                  {enrolling
-                    ? "Enrolling..."
-                    : isAdmin
-                      ? "View course • ኮርሱን ይመልከቱ"
-                      : isLoggedIn
-                        ? "Enroll now • አሁን ይመዝገቡ"
-                        : "Register • ይመዝገቡ"}
-                </button>
-              </div>
-            )}
-
-            {/* Enrollment Error */}
-            {enrollError && (
-              <p className="mt-3 text-red-200 text-sm">{enrollError}</p>
-            )}
-          </div>
-
-          <div className="p-6">
-            <h2 className="mb-3 text-lg font-semibold text-[#f5c96b]">
-              About this course
-            </h2>
-            <ExpandableDescription
-              text={course.description}
-              maxLines={5}
-              className="text-text-muted"
-              variant="light"
-            />
-
-            <h2 className="mt-8 mb-4 text-lg font-semibold text-[#f5c96b]">
-              Lessons ({course.lectures?.length || 0})
-            </h2>
-
-            {!isEnrolled && !isAdmin ? (
-              <div className="rounded-[20px] border border-dashed border-[#c9952a]/25 bg-[#140d0b]/70 py-10 text-center">
-                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#2b2018]">
-                  <svg
-                    className="w-7 h-7 text-gray-400"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z" />
-                  </svg>
-                </div>
-                <h3 className="mb-1 text-base font-semibold text-[#f5e7c4]">
-                  {pendingEnrollment
-                    ? "Pending review • በግምገማ ላይ"
-                    : rejectedEnrollment
-                      ? "Payment rejected • ክፍያው ውድቅ ሆኗል"
-                      : "Unlock course • ኮርሱን ይክፈቱ"}
-                </h3>
-                <p className="mx-auto max-w-xs text-sm text-[#f5e7c4]/70">
-                  {pendingEnrollment
-                    ? "We will notify you after approval. • ከጸደቀ በኋላ እናሳውቅዎታለን።"
-                    : rejectedEnrollment
-                      ? "Please try again. • እንደገና ይሞክሩ።"
-                      : "Enroll to start learning. • ለመማር ይመዝገቡ።"}
+            <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                <p className="text-xs font-medium text-white/75">የትምህርት ቪዲዮዎች</p>
+                <p className="mt-1 text-lg font-bold">
+                  {actualLectureCount} ቪዲዮ
                 </p>
-                {rejectedEnrollment && (
-                  <button
-                    onClick={() =>
-                      router.push(
-                        `/auth/register/payment?${userId ? `userId=${userId}&` : ""}courseId=${courseId}&redirect=/courses/${courseId}`,
-                      )
-                    }
-                    className="mt-4 rounded-lg bg-[#2b2018] px-5 py-2 text-sm font-medium text-[#f5c96b] transition-colors hover:bg-[#3a2b1a]"
-                  >
-                    Re-submit • እንደገና ይክፈሉ
-                  </button>
-                )}
               </div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                <p className="text-xs font-medium text-white/75">የኮርሱ ቆይታ</p>
+                <p className="mt-1 text-lg font-bold">{actualDurationLabel}</p>
+              </div>
+            </div>
+          </header>
+
+          <div className="space-y-7 p-5 sm:p-8">
+            <section aria-labelledby="course-description-heading">
+              <h2
+                id="course-description-heading"
+                className="mb-3 text-lg font-bold text-slate-900"
+              >
+                የኮርሱ መግለጫ
+              </h2>
+              <ExpandableDescription
+                text={course.description}
+                maxLines={4}
+                className="text-slate-600"
+                variant="light"
+              />
+            </section>
+
+            {isEnrolled ? (
+              <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
+                <p className="font-semibold text-emerald-800">
+                  {courseStatus.label}
+                </p>
+                <Link
+                  href={
+                    course.lectures?.length > 0
+                      ? `/courses/${courseId}/lectures/${course.lectures[0].id}`
+                      : `/progress/${courseId}`
+                  }
+                  className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 text-center font-bold text-white shadow-lg shadow-violet-600/20 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 sm:w-auto"
+                >
+                  መማር ይቀጥሉ
+                </Link>
+              </section>
+            ) : pendingEnrollment ? (
+              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <p className="font-semibold text-amber-900">
+                  {courseStatus.label}
+                </p>
+                {paymentDetails && (
+                  <p className="mt-1 text-sm text-amber-800">
+                    {paymentDetails.paymentMethod || "ክፍያ"} •{" "}
+                    {paymentDetails.amount}{" "}
+                    {paymentDetails.currency || "ETB"}
+                  </p>
+                )}
+              </section>
             ) : (
-              <div className="space-y-4">
-                {lectureGroups.map((group) => (
-                  <div
-                    key={group.group}
-                    className="rounded-2xl border border-[#c9952a]/10 bg-[#140d0b]/50 p-3"
-                  >
-                    <button
-                      onClick={() =>
-                        setOpenGroups((s) => ({
-                          ...s,
-                          [group.group]: !s[group.group],
-                        }))
-                      }
-                      className="w-full flex items-center justify-between rounded-xl px-3 py-2 transition-colors hover:bg-[#1a120d]"
+              <section
+                aria-labelledby="course-payment-heading"
+                className="rounded-2xl border border-violet-200 bg-gradient-to-br from-cyan-50 via-violet-50 to-pink-50 p-5 sm:p-6"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2
+                      id="course-payment-heading"
+                      className="text-sm font-semibold text-slate-700"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-[#f5c96b]">
-                          {group.group}
-                        </span>
-                        <span className="rounded-full border border-[#c9952a]/20 bg-[#2b2018] px-2.5 py-0.5 text-[11px] text-[#f5e7c4]/70">
-                          {group.items.length} lesson
-                          {group.items.length === 1 ? "" : "s"}
-                        </span>
-                      </div>
-                      <div className="text-sm text-[#f5e7c4]/60">
-                        {openGroups[group.group] ? "−" : "+"}
-                      </div>
-                    </button>
+                      ኮርሱን ለመክፈት የሚከፈለው
+                    </h2>
+                    <p className="mt-1 text-3xl font-black tracking-tight text-slate-900">
+                      {coursePriceLabel}
+                    </p>
+                    {rejectedEnrollment && (
+                      <p className="mt-2 text-sm font-medium text-rose-700">
+                        {courseStatus.label}። እንደገና ክፍያ ይፈጽሙ።
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (rejectedEnrollment) {
+                        router.push(
+                          `/auth/register/payment?${userId ? `userId=${userId}&` : ""}courseId=${courseId}&redirect=/courses/${courseId}`,
+                        );
+                      } else if (!token) {
+                        router.push(
+                          `/auth/register?redirect=${encodeURIComponent(
+                            `/auth/register/payment?courseId=${courseId}&redirect=/courses/${courseId}`,
+                          )}`,
+                        );
+                      } else if (isAdmin) {
+                        router.push(`/courses/${courseId}`);
+                      } else {
+                        router.push(
+                          `/auth/register/payment?${userId ? `userId=${userId}&` : ""}courseId=${courseId}&redirect=/courses/${courseId}`,
+                        );
+                      }
+                    }}
+                    disabled={enrolling}
+                    className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 text-center font-bold text-white shadow-lg shadow-violet-600/20 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  >
+                    {enrolling ? "በመዘጋጀት ላይ..." : "ወደ ክፍያ ሂድ"}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                {enrollError && (
+                  <p role="alert" className="mt-3 text-sm text-rose-700">
+                    {enrollError}
+                  </p>
+                )}
+              </section>
+            )}
 
-                    {openGroups[group.group] && (
-                      <div className="mt-2 space-y-2">
-                        {group.items.map((lec, i) => {
-                          const displayTitle = lec.title.replace(
-                            /^[^-]+-\s*/i,
-                            "",
-                          );
-                          const canOpen = isEnrolled || isAdmin;
+            {(isEnrolled || isAdmin) && (
+              <section className="border-t border-slate-100 pt-6">
+                <h2 className="mb-4 text-lg font-bold text-slate-900">
+                  የኮርሱ ትምህርቶች
+                </h2>
+                <div className="space-y-3">
+                  {lectureGroups.map((group) => (
+                    <div
+                      key={group.group}
+                      className="rounded-2xl border border-slate-200 bg-slate-50 p-3"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenGroups((current) => ({
+                            ...current,
+                            [group.group]: !current[group.group],
+                          }))
+                        }
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-white"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="text-sm font-semibold text-slate-800">
+                            {group.group}
+                          </span>
+                          <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-medium text-violet-700">
+                            {group.items.length} ትምህርት
+                          </span>
+                        </span>
+                        <span className="text-lg text-slate-500">
+                          {openGroups[group.group] ? "−" : "+"}
+                        </span>
+                      </button>
 
-                          return (
-                            <div
-                              key={lec.id}
-                              onClick={() => {
-                                if (canOpen) {
-                                  router.push(
-                                    `/courses/${courseId}/lectures/${lec.id}`,
-                                  );
-                                }
-                              }}
-                              className={`rounded-[14px] border border-[#c9952a]/10 p-3 transition-all ${
-                                canOpen
-                                  ? "cursor-pointer bg-[#1a120d] hover:border-[#c9952a]/30 hover:bg-[#22160f]"
-                                  : "bg-[#140d0b]/60 opacity-80"
-                              }`}
-                            >
-                              <div className="flex items-start gap-3">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2b2018] text-sm font-semibold text-[#f5c96b]">
-                                  {i + 1}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                      <h3 className="text-sm font-medium text-white">
-                                        {displayTitle}
-                                      </h3>
-                                      <p className="mt-1 text-[12px] text-[#f5e7c4]/60">
-                                        {canOpen
-                                          ? lec.duration
-                                            ? `${formatDuration(lec.duration)} • Watch now`
-                                            : "Watch now"
-                                          : "Unlock after enrollment"}
-                                      </p>
-                                    </div>
-                                    <div className="shrink-0 rounded-full border border-[#c9952a]/20 bg-[#1c120d] px-2.5 py-1 text-[11px] font-medium text-[#f5c96b]">
-                                      {lec.duration
-                                        ? formatDuration(lec.duration)
-                                        : "Video"}
+                      {openGroups[group.group] && (
+                        <div className="mt-2 space-y-2">
+                          {group.items.map((lec, index) => {
+                            const displayTitle = lec.title.replace(
+                              /^[^-]+-\s*/i,
+                              "",
+                            );
+                            const canOpen = isEnrolled || isAdmin;
+
+                            return (
+                              <div
+                                key={lec.id}
+                                onClick={() => {
+                                  if (canOpen) {
+                                    router.push(
+                                      `/courses/${courseId}/lectures/${lec.id}`,
+                                    );
+                                  }
+                                }}
+                                className={`rounded-xl border border-slate-200 bg-white p-3 transition ${
+                                  canOpen
+                                    ? "cursor-pointer hover:border-violet-300 hover:shadow-sm"
+                                    : "opacity-80"
+                                }`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
+                                    {index + 1}
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <h3 className="text-sm font-medium text-slate-800">
+                                          {displayTitle}
+                                        </h3>
+                                        <p className="mt-1 text-xs text-slate-500">
+                                          {lec.duration
+                                            ? `${formatDuration(lec.duration)} • ለመመልከት ይጫኑ`
+                                            : "ለመመልከት ይጫኑ"}
+                                        </p>
+                                      </div>
+                                      <span className="shrink-0 rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-medium text-cyan-800">
+                                        {lec.duration
+                                          ? formatDuration(lec.duration)
+                                          : "ቪዲዮ"}
+                                      </span>
                                     </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {lectureGroups.length === 0 && (
-                  <div className="py-8 text-center text-sm text-[#f5e7c4]/70">
-                    No lessons available yet.
-                  </div>
-                )}
-              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {lectureGroups.length === 0 && (
+                    <p className="py-8 text-center text-sm text-slate-500">
+                      ገና ምንም ትምህርት አልተጨመረም።
+                    </p>
+                  )}
+                </div>
+              </section>
             )}
           </div>
-        </motion.div>
+        </motion.article>
 
-        {/* Reviews Section */}
-        {course && (
+        {(isEnrolled || isAdmin) && (
           <div className="mt-8">
             <CourseReviews
               courseId={course.id}
