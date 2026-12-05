@@ -218,10 +218,10 @@ export default function CourseDetailPage() {
 
   const actualLectureCount =
     course?.lectures?.length ?? course?.videoCount ?? 0;
+  const lectureDurationTotal =
+    lectureDurations?.reduce((sum, duration) => sum + duration, 0) ?? 0;
   const actualTotalDuration =
-    lectureDurations && lectureDurations.length > 0
-      ? lectureDurations.reduce((sum, dur) => sum + dur, 0)
-      : (course?.duration ?? 0);
+    lectureDurationTotal > 0 ? lectureDurationTotal : (course?.duration ?? 0);
   const actualDurationLabel =
     actualTotalDuration > 0
       ? formatDurationHoursMinutes(actualTotalDuration)

@@ -779,8 +779,9 @@ function PaymentForm() {
               <div className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-semibold text-slate-800">{course.title}</p>
                 <p className="font-bold text-violet-700">
-                  {(course.currency || "ETB") === "ETB" ? "ብር " : `${course.currency} `}
-                  {course.price.toLocaleString()}
+                  {(course.currency || "ETB") === "ETB"
+                    ? `${course.price.toLocaleString()} ብር`
+                    : `${course.currency} ${course.price.toLocaleString()}`}
                 </p>
               </div>
             )}
