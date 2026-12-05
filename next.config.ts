@@ -9,7 +9,6 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
-      { source: "/about", destination: "/", permanent: false },
       { source: "/faq", destination: "/", permanent: false },
       { source: "/testimonials", destination: "/", permanent: false },
     ];

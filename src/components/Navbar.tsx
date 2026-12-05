@@ -185,6 +185,12 @@ export default function Navbar() {
               >
                 Courses
               </Link>
+              <Link
+                href="/about"
+                className="text-xs sm:text-sm text-slate-700 hover:text-violet-700 transition-colors font-semibold relative after:absolute after:bottom-[-5px] after:left-0 after:h-[2px] after:w-0 after:bg-gradient-to-r after:from-cyan-500 after:via-violet-600 after:to-pink-500 after:transition-all after:duration-300 hover:after:w-full"
+              >
+                About
+              </Link>
 
               {user ? (
                 /* ── Logged In: User Avatar (Desktop) ── */
@@ -534,6 +540,27 @@ export default function Navbar() {
                       onClick={() => setMobileMenuOpen(false)}
                     />
 
+                    <MobileMenuItem
+                      href="/about"
+                      icon={
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="12" cy="12" r="9" strokeWidth={2} />
+                          <path
+                            strokeLinecap="round"
+                            strokeWidth={2}
+                            d="M12 11v5m0-8h.01"
+                          />
+                        </svg>
+                      }
+                      label="About Academy"
+                      onClick={() => setMobileMenuOpen(false)}
+                    />
+
                     {/* Instructor Dashboard */}
                     {user.role === "instructor" && (
                       <MobileMenuItem
@@ -692,6 +719,26 @@ export default function Navbar() {
                       }
                       label="Create Account"
                       highlight
+                      onClick={() => setMobileMenuOpen(false)}
+                    />
+                    <MobileMenuItem
+                      href="/about"
+                      icon={
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="12" cy="12" r="9" strokeWidth={2} />
+                          <path
+                            strokeLinecap="round"
+                            strokeWidth={2}
+                            d="M12 11v5m0-8h.01"
+                          />
+                        </svg>
+                      }
+                      label="About Academy"
                       onClick={() => setMobileMenuOpen(false)}
                     />
                   </>
