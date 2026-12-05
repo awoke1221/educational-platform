@@ -118,7 +118,7 @@ export default function Home() {
           href="/courses"
           className="group mt-6 inline-flex min-h-14 w-full max-w-md items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500 px-7 py-4 text-base font-extrabold text-white shadow-[0_12px_30px_rgba(124,58,237,0.2)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(124,58,237,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600 sm:mt-7 sm:min-h-16 sm:text-lg"
         >
-          የትምህርት ኮርሶችን ይመልከቱ
+          ኮርሱን ይመልከቱ
           <svg
             aria-hidden="true"
             className="h-5 w-5 transition-transform group-hover:translate-x-1"
