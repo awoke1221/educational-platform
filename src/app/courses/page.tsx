@@ -183,26 +183,26 @@ export default function CoursesPage() {
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-white/80">
         <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-cyan-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-pink-200/40 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-14 lg:px-8">
           <motion.div
             className="mx-auto max-w-3xl text-center"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/80 px-4 py-1.5 text-xs font-bold tracking-wide text-violet-700 shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white/80 px-3 py-1 text-[10px] font-bold tracking-wide text-violet-700 shadow-sm sm:px-4 sm:py-1.5 sm:text-xs">
               <span className="h-2 w-2 rounded-full bg-gradient-to-r from-cyan-500 to-pink-500" />
               ADONAY TIKTOK ACADEMY
             </span>
-            <h1 className="mt-5 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+            <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:mt-5 sm:text-4xl md:text-5xl">
               የኮርስ ማዕከል
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-5 text-slate-600 sm:mt-4 sm:text-lg sm:leading-7">
               የሚፈልጉትን ኮርስ ይምረጡ፤ ክህሎትዎን ያዳብሩ እና የቲክቶክ ጉዞዎን ዛሬ ይጀምሩ።
             </p>
             {!loading && courses.length > 0 && (
-              <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700">
-                <span className="text-lg font-black">{courses.length}</span>
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 sm:mt-6 sm:px-4 sm:py-2 sm:text-sm">
+                <span className="text-sm font-black sm:text-lg">{courses.length}</span>
                 <span>{courses.length === 1 ? "ኮርስ ይገኛል" : "ኮርሶች ይገኛሉ"}</span>
               </div>
             )}
@@ -210,14 +210,14 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-8 pb-16 sm:px-6 sm:py-10 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-3 pb-20 sm:px-6 sm:py-10 sm:pb-16 lg:px-8">
         {!loading && courses.length > 0 && (
-          <div className="mb-5 flex items-end justify-between gap-4">
+          <div className="mb-3 flex items-end justify-between gap-4 sm:mb-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">
+              <p className="hidden text-xs font-bold uppercase tracking-[0.18em] text-violet-600 sm:block">
                 LEARN & GROW
               </p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+              <h2 className="text-lg font-bold text-slate-900 sm:mt-1 sm:text-2xl">
                 ሁሉም ኮርሶች
               </h2>
             </div>
@@ -228,7 +228,7 @@ export default function CoursesPage() {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <SkeletonCard key={item} />
             ))}
@@ -275,7 +275,7 @@ export default function CoursesPage() {
               return (
                 <motion.article
                   key={course.id}
-                  className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/10"
+                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-950/10 sm:rounded-3xl"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
@@ -285,7 +285,7 @@ export default function CoursesPage() {
                 >
                   <Link
                     href={`/courses/${course.id}`}
-                    className="relative block aspect-[16/9] overflow-hidden bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500"
+                    className="relative block aspect-[16/7] overflow-hidden bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 sm:aspect-video"
                     aria-label={`የኮርስ ሽፋን: ${course.title}`}
                   >
                     {course.coverImage && (
@@ -295,20 +295,18 @@ export default function CoursesPage() {
                         fill
                         unoptimized
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="z-10 object-cover transition-transform duration-500 group-hover:scale-105"
                         onError={(event) => {
                           event.currentTarget.style.visibility = "hidden";
                         }}
                       />
                     )}
-                    {!course.coverImage && (
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 flex items-center justify-center text-6xl font-black tracking-tight text-white/20"
-                      >
-                        TIKTOK
-                      </div>
-                    )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 z-0 flex items-center justify-center text-5xl font-black tracking-tight text-white/20 sm:text-6xl"
+                    >
+                      TIKTOK
+                    </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/10" />
                     <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
                       ACADEMY COURSE
@@ -320,31 +318,31 @@ export default function CoursesPage() {
                     </div>
                   </Link>
 
-                  <div className="p-5">
-                    <div className="flex flex-wrap gap-2">
+                  <div className="p-3 sm:p-5">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                       {course.level && (
-                        <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
+                        <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 sm:px-3 sm:py-1 sm:text-xs">
                           {course.level}
                         </span>
                       )}
-                      <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                      <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 sm:px-3 sm:py-1 sm:text-xs">
                         {course.category || "TikTok"}
                       </span>
                     </div>
 
-                    <h2 className="mt-3 line-clamp-2 text-xl font-bold leading-snug text-slate-900">
+                    <h2 className="mt-2 line-clamp-2 text-lg font-bold leading-snug text-slate-900 sm:mt-3 sm:text-xl">
                       {course.title}
                     </h2>
-                    <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600 sm:mt-2 sm:line-clamp-3 sm:min-h-[4.5rem] sm:text-sm sm:leading-6">
                       {description}
                     </p>
 
-                    <p className="mt-3 text-xs font-medium text-slate-500">
+                    <p className="mt-2 text-[11px] font-medium text-slate-500 sm:mt-3 sm:text-xs">
                       {course.instructor?.fullName || "Adonay TikTok Academy"}
                     </p>
 
                     {(course.videoCount || duration) && (
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] font-medium text-slate-500 sm:mt-4 sm:gap-y-2 sm:pt-4 sm:text-xs">
                         {course.videoCount ? (
                           <span className="inline-flex items-center gap-1.5">
                             <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
@@ -360,35 +358,35 @@ export default function CoursesPage() {
                       </div>
                     )}
 
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:mt-5 sm:gap-3 sm:pt-4">
                       <div>
-                        <p className="text-[11px] font-medium text-slate-400">
+                        <p className="text-[10px] font-medium text-slate-400 sm:text-[11px]">
                           የኮርስ ዋጋ
                         </p>
-                        <p className="mt-0.5 text-lg font-extrabold text-slate-900">
+                        <p className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg">
                           {price || "ዋጋውን ይመልከቱ"}
                         </p>
                       </div>
                       {isAdmin || enrolledIds.has(course.id) ? (
                         <Link
                           href={`/courses/${course.id}`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 sm:min-h-11 sm:rounded-xl sm:px-4 sm:text-sm"
                         >
                           መማር ይቀጥሉ
                         </Link>
                       ) : pendingCourseIds.has(course.id) ? (
-                        <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-sm font-bold text-amber-700">
+                        <span className="inline-flex min-h-10 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-bold text-amber-700 sm:min-h-11 sm:rounded-xl sm:px-4 sm:text-sm">
                           በግምገማ ላይ
                         </span>
                       ) : rejectedCourseIds.has(course.id) ? (
-                        <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-bold text-rose-700">
+                        <span className="inline-flex min-h-10 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 sm:min-h-11 sm:rounded-xl sm:px-4 sm:text-sm">
                           ክፍያው ውድቅ ሆኗል
                         </span>
                       ) : (
                         <Link
                           href={`/courses/${course.id}`}
                           aria-label={`ኮርሱን ይመልከቱ: ${course.title}`}
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-4 text-sm font-bold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300"
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-3 text-xs font-bold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm"
                         >
                           ኮርሱን ይመልከቱ
                           <span aria-hidden="true">→</span>
