@@ -19,6 +19,7 @@ import {
   cacheVideoResponse,
   preloadVideo,
 } from "@/lib/utils/videoCache";
+import AcademyLoader from "@/components/AcademyLoader";
 import Hls from "hls.js";
 
 // ============================================
@@ -147,6 +148,7 @@ export default function LecturePlayerPage() {
   const [lectures, setLectures] = useState<CourseLectures | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState<boolean | null>(null);
 
@@ -201,34 +203,56 @@ export default function LecturePlayerPage() {
   useEffect(() => {
     if (!token || !lectureId) return;
 
+    const requestController = new AbortController();
+    let requestTimeout: ReturnType<typeof setTimeout> | null = null;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      requestTimeout = setTimeout(() => {
+        requestController.abort();
+        reject(new Error("Lecture data request timed out"));
+      }, 20_000);
+    });
+    let cancelled = false;
+
     const fetchData = async () => {
       setLoading(true);
       setError("");
       setIsEnrolled(false);
 
       try {
+        const requestOptions = {
+          method: "GET",
+          signal: requestController.signal,
+        };
+
         // Parallel fetch: profile, enrollments, lecture detail, and lecture list
         const [profilePromise, enrPromise, lecturePromise, listPromise] = [
-          cachedAuthFetchJson("/api/user/profile", { method: "GET" }, 15_000),
-          cachedAuthFetchJson("/api/enrollments", { method: "GET" }, 15_000),
+          cachedAuthFetchJson(
+            "/api/user/profile",
+            requestOptions,
+            15_000,
+          ),
+          cachedAuthFetchJson("/api/enrollments", requestOptions, 15_000),
           cachedAuthFetchJson(
             `/api/courses/${courseId}/lectures/${lectureId}`,
-            { method: "GET" },
+            requestOptions,
             15_000,
           ),
           cachedAuthFetchJson(
             `/api/courses/${courseId}/lectures`,
-            { method: "GET" },
+            requestOptions,
             15_000,
           ),
         ];
 
         const [profileResult, enrResult, lectureResult, listResult] =
-          await Promise.all([
+          await Promise.race([
+            Promise.all([
             profilePromise,
             enrPromise,
             lecturePromise,
             listPromise,
+            ]),
+            timeoutPromise,
           ]);
 
         // Process profile
@@ -255,7 +279,6 @@ export default function LecturePlayerPage() {
           );
           setIsEnrolled(activeEnrollment);
           if (!activeEnrollment) {
-            setLoading(false);
             return;
           }
         }
@@ -264,7 +287,6 @@ export default function LecturePlayerPage() {
         const lecData = lectureResult.data;
         if (!lectureResult.response.ok || !lecData.success) {
           setError(lecData.error || "ምዕራፍ አልተገኘም");
-          setLoading(false);
           return;
         }
         setLecture(lecData.data);
@@ -274,15 +296,28 @@ export default function LecturePlayerPage() {
           setLectures(listResult.data.data);
         }
       } catch (err) {
-        setError("መረጃ በመጫን ላይ ስህተት ተከስቷል");
-        console.error("[LECTURE PLAYER] Fetch error:", err);
+        if (!cancelled) {
+          setError(
+            requestController.signal.aborted
+              ? "መረጃውን ለመጫን ብዙ ጊዜ ወስዷል። እባክዎ እንደገና ይሞክሩ።"
+              : "መረጃ በመጫን ላይ ስህተት ተከስቷል",
+          );
+          console.error("[LECTURE PLAYER] Fetch error:", err);
+        }
       } finally {
-        setLoading(false);
+        if (requestTimeout) clearTimeout(requestTimeout);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    fetchData();
-  }, [token, lectureId, courseId]);
+    void fetchData();
+
+    return () => {
+      cancelled = true;
+      if (requestTimeout) clearTimeout(requestTimeout);
+      requestController.abort();
+    };
+  }, [token, lectureId, courseId, loadAttempt]);
 
   // ============================================
   // Find prev/next lectures
@@ -842,22 +877,7 @@ export default function LecturePlayerPage() {
   // ============================================
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[80vh] bg-gray-950">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <motion.div
-            className="w-14 h-14 border-4 border-secondary/30 border-t-secondary rounded-full mx-auto mb-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          />
-          <p className="text-gray-500 text-sm">በመጫን ላይ...</p>
-        </motion.div>
-      </div>
-    );
+    return <AcademyLoader label="ትምህርቱ በመጫን ላይ ነው..." />;
   }
 
   // ============================================
@@ -866,15 +886,15 @@ export default function LecturePlayerPage() {
 
   if (isEnrolled === false) {
     return (
-      <div className="flex items-center justify-center min-h-[80vh] bg-gray-950">
+      <div className="flex min-h-[65vh] items-center justify-center bg-gradient-to-br from-slate-50 via-white to-cyan-50 px-4 py-10">
         <motion.div
-          className="text-center max-w-md mx-auto p-8"
+          className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-violet-950/5"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="w-16 h-16 bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4 ring-1 ring-amber-500/20">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200">
             <svg
-              className="w-8 h-8 text-amber-400"
+              className="h-8 w-8 text-amber-600"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -887,11 +907,11 @@ export default function LecturePlayerPage() {
               />
             </svg>
           </div>
-          <h2 className="text-xl font-bold text-gray-100 mb-2">ኮርሱ አልተመዘገቡም</h2>
-          <p className="text-gray-400 mb-6">ይህን ቪዲዮ ለማየት በመጀመሪያ ለኮርሱ ይመዝገቡ።</p>
+          <h2 className="mb-2 text-xl font-bold text-slate-900">ኮርሱ አልተመዘገቡም</h2>
+          <p className="mb-6 text-slate-600">ይህን ቪዲዮ ለማየት በመጀመሪያ ለኮርሱ ይመዝገቡ።</p>
           <Link
             href={`/courses/${courseId}`}
-            className="bg-gradient-to-r from-[#5c0000] to-[#a30000] text-white px-6 py-2.5 rounded-lg font-medium hover:shadow-lg hover:shadow-[#a30000]/25 hover:-translate-y-0.5 transition-all duration-300"
+            className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5"
           >
             ወደ ኮርሱ ተመለስ
           </Link>
@@ -906,15 +926,15 @@ export default function LecturePlayerPage() {
 
   if (error || !lecture) {
     return (
-      <div className="flex items-center justify-center min-h-[80vh] bg-gray-950">
+      <div className="flex min-h-[65vh] items-center justify-center bg-gradient-to-br from-slate-50 via-white to-cyan-50 px-4 py-10">
         <motion.div
-          className="text-center max-w-md mx-auto p-8"
+          className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-violet-950/5"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="w-16 h-16 bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 ring-1 ring-red-500/20">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200">
             <svg
-              className="w-8 h-8 text-red-400"
+              className="h-8 w-8 text-rose-600"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -927,37 +947,50 @@ export default function LecturePlayerPage() {
               />
             </svg>
           </div>
-          <h2 className="text-xl font-bold text-gray-100 mb-2">
+          <h2 className="mb-2 text-xl font-bold text-slate-900">
             {error || "ምዕራፍ አልተገኘም"}
           </h2>
-          <p className="text-gray-400 mb-6">
+          <p className="mb-6 text-slate-600">
             {!token
               ? "ይህን ቪዲዮ ለማየት በመጀመሪያ ይግቡ።"
               : "የተጠየቀው ምዕራፍ አልተገኘም ወይም ለእርስዎ የሚገኝ አይደለም።"}
           </p>
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap justify-center gap-3">
             {!token ? (
               <>
                 <Link
                   href="/auth/login"
-                  className="bg-gradient-to-r from-[#5c0000] to-[#a30000] text-white px-6 py-2.5 rounded-lg font-medium hover:shadow-lg hover:shadow-[#a30000]/25 hover:-translate-y-0.5 transition-all duration-300"
+                  className="rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5"
                 >
                   ግባ
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="bg-gray-800 text-gray-200 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-700 transition-all"
+                  className="rounded-xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
                 >
                   ተመዝገብ
                 </Link>
               </>
             ) : (
-              <Link
-                href={`/courses/${courseId}`}
-                className="bg-secondary text-white px-6 py-2.5 rounded-lg font-medium hover:brightness-110 transition-all"
-              >
-                ወደ ኮርሱ ተመለስ
-              </Link>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setLoading(true);
+                    setLoadAttempt((attempt) => attempt + 1);
+                  }}
+                  className="rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5"
+                >
+                  እንደገና ይሞክሩ
+                </button>
+                <Link
+                  href={`/courses/${courseId}`}
+                  className="rounded-xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  ወደ ኮርሱ ተመለስ
+                </Link>
+              </>
             )}
           </div>
         </motion.div>
@@ -966,11 +999,11 @@ export default function LecturePlayerPage() {
   }
 
   return (
-    <div className="h-screen bg-gray-950 flex flex-col overflow-hidden">
+    <div className="min-h-[65vh] bg-gradient-to-br from-slate-50 via-white to-cyan-50 pb-4 text-slate-900">
       {/* Mini progress bar at top of page */}
-      <div className="fixed top-0 left-0 right-0 h-[3px] bg-gray-800 z-50">
+      <div className="h-1 w-full bg-slate-200">
         <motion.div
-          className="h-full bg-gradient-to-r from-secondary to-accent"
+          className="h-full bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500"
           style={{ width: `${Math.min(progress, 100)}%` }}
           layout
           transition={{ duration: 0.3 }}
@@ -979,7 +1012,7 @@ export default function LecturePlayerPage() {
 
       {/* Top Navigation Bar */}
       <motion.div
-        className="bg-gray-900/95 backdrop-blur-md border-b border-gray-800/50 px-4 py-3 flex items-center justify-between"
+        className="flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md sm:px-6"
         initial={{ y: -10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3 }}
@@ -987,7 +1020,7 @@ export default function LecturePlayerPage() {
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/courses/${courseId}`}
-            className="text-gray-400 hover:text-white transition-colors flex-shrink-0 p-1 rounded-lg hover:bg-gray-800"
+            className="flex-shrink-0 rounded-lg p-2 text-slate-500 transition-colors hover:bg-violet-50 hover:text-violet-700"
             title="ወደ ኮርሱ ተመለስ"
           >
             <svg
@@ -1005,10 +1038,10 @@ export default function LecturePlayerPage() {
             </svg>
           </Link>
           <div className="min-w-0">
-            <h1 className="text-white text-sm sm:text-base font-medium truncate">
+            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
               {lecture.title}
             </h1>
-            <p className="text-gray-500 text-xs truncate">
+            <p className="truncate text-xs text-slate-500">
               {lecture.course?.title || "Course"} • ምዕራፍ{" "}
               {(lecture.orderIndex ?? 0) + 1}
             </p>
@@ -1019,7 +1052,7 @@ export default function LecturePlayerPage() {
             <motion.span
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              className="hidden sm:inline-flex items-center gap-1 bg-green-900/50 text-green-400 text-xs px-3 py-1.5 rounded-full border border-green-800"
+              className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-700 sm:inline-flex"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -1037,21 +1070,21 @@ export default function LecturePlayerPage() {
           )}
           <Link
             href={`/progress/${courseId}`}
-            className="text-xs text-gray-400 hover:text-white transition-colors px-2 py-1 rounded-lg hover:bg-gray-800"
+            className="rounded-lg px-3 py-2 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-50"
           >
             እድገት
           </Link>
         </div>
       </motion.div>
 
-      <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
+      <div className="mx-auto grid w-full max-w-[1500px] grid-cols-1 gap-4 px-3 py-4 pb-24 sm:px-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:px-6 lg:py-6">
         {/* ============================================ */}
         {/* Video Player Section */}
         {/* ============================================ */}
-        <div className="flex-1 flex flex-col lg:min-w-0">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5">
           <div
             ref={containerRef}
-            className="relative bg-black group flex-1 flex flex-col min-h-0"
+            className="group relative aspect-video w-full overflow-hidden bg-slate-950"
             onMouseMove={handleMouseMove}
             onMouseLeave={() => isPlaying && setShowControls(false)}
           >
@@ -1064,7 +1097,7 @@ export default function LecturePlayerPage() {
             {/* Video Element */}
             <video
               ref={videoRef}
-              className="w-full h-full object-contain cursor-pointer relative z-10 min-h-0"
+              className="relative z-10 h-full w-full cursor-pointer object-contain"
               style={{ maxHeight: "100%", maxWidth: "100%" }}
               poster={posterUrl || undefined}
               onTimeUpdate={handleTimeUpdate}
@@ -1097,7 +1130,7 @@ export default function LecturePlayerPage() {
                   className="absolute inset-0 flex items-center justify-center bg-black/30 z-20 pointer-events-none"
                 >
                   <motion.div
-                    className="w-10 h-10 border-[3px] border-white/30 border-t-secondary rounded-full"
+                    className="h-10 w-10 rounded-full border-[3px] border-white/30 border-t-violet-400"
                     animate={{ rotate: 360 }}
                     transition={{
                       duration: 0.8,
@@ -1119,7 +1152,7 @@ export default function LecturePlayerPage() {
                 onClick={togglePlay}
               >
                 <motion.div
-                  className="w-20 h-20 bg-secondary/90 rounded-full flex items-center justify-center shadow-2xl shadow-secondary/20"
+                  className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-600/90 shadow-2xl shadow-violet-600/30"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -1170,16 +1203,16 @@ export default function LecturePlayerPage() {
                   onChange={handleSeek}
                   className="w-full h-1.5 appearance-none bg-gray-600/50 rounded-full cursor-pointer relative z-10
                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4
-                    [&::-webkit-slider-thumb]:bg-secondary [&::-webkit-slider-thumb]:rounded-full
+                    [&::-webkit-slider-thumb]:bg-violet-400 [&::-webkit-slider-thumb]:rounded-full
                     [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:cursor-pointer
-                    [&::-webkit-slider-thumb]:shadow-secondary/30
+                    [&::-webkit-slider-thumb]:shadow-violet-500/30
                     [&::-webkit-slider-thumb]:opacity-0 [&::-webkit-slider-thumb]:group-hover/seek:opacity-100
                     [&::-webkit-slider-thumb]:transition-opacity
                     [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4
-                    [&::-moz-range-thumb]:bg-secondary [&::-moz-range-thumb]:rounded-full
+                    [&::-moz-range-thumb]:bg-violet-400 [&::-moz-range-thumb]:rounded-full
                     [&::-moz-range-thumb]:border-0"
                   style={{
-                    background: `linear-gradient(to right, #a30000 ${progress}%, rgba(75,85,99,0.5) ${progress}%)`,
+                    background: `linear-gradient(to right, #8b5cf6 ${progress}%, rgba(75,85,99,0.5) ${progress}%)`,
                   }}
                 />
                 {/* Time tooltip on hover */}
@@ -1194,7 +1227,7 @@ export default function LecturePlayerPage() {
                   {/* Play/Pause */}
                   <motion.button
                     onClick={togglePlay}
-                    className="text-white hover:text-secondary transition-colors p-1"
+                    className="p-1 text-white transition-colors hover:text-violet-300"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                   >
@@ -1291,7 +1324,7 @@ export default function LecturePlayerPage() {
                   >
                     <motion.button
                       onClick={toggleMute}
-                      className="text-white hover:text-secondary transition-colors p-1"
+                      className="p-1 text-white transition-colors hover:text-violet-300"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
                     >
@@ -1374,14 +1407,14 @@ export default function LecturePlayerPage() {
                               onClick={() => changePlaybackRate(speed)}
                               className={`w-full px-4 py-2 text-sm text-left transition-colors flex items-center justify-between gap-4 ${
                                 playbackRate === speed
-                                  ? "text-secondary bg-secondary/10"
+                                  ? "bg-violet-500/15 text-violet-300"
                                   : "text-gray-300 hover:bg-gray-800"
                               }`}
                             >
                               <span>{speed}x</span>
                               {playbackRate === speed && (
                                 <svg
-                                  className="w-4 h-4 text-secondary"
+                                  className="h-4 w-4 text-violet-300"
                                   fill="currentColor"
                                   viewBox="0 0 20 20"
                                 >
@@ -1430,7 +1463,7 @@ export default function LecturePlayerPage() {
                   {/* Fullscreen */}
                   <motion.button
                     onClick={toggleFullscreen}
-                    className="text-white hover:text-secondary transition-colors p-1"
+                    className="p-1 text-white transition-colors hover:text-violet-300"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                   >
@@ -1460,14 +1493,14 @@ export default function LecturePlayerPage() {
           {/* ============================================ */}
           {/* Lecture Info & Navigation (below player) */}
           {/* ============================================ */}
-          <div className="bg-gray-900/95 backdrop-blur-sm border-t border-gray-800/50 px-4 sm:px-6 py-3 flex-shrink-0">
+          <div className="flex-shrink-0 border-t border-slate-100 bg-white px-4 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm sm:text-base font-semibold text-white truncate">
+                <h2 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
                   {lecture.title}
                 </h2>
                 {lecture.description && (
-                  <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
                     {lecture.description}
                   </p>
                 )}
@@ -1475,24 +1508,24 @@ export default function LecturePlayerPage() {
               <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
                 {/* Progress bar */}
                 <div className="hidden sm:flex items-center gap-2">
-                  <div className="w-20 bg-gray-800 rounded-full h-1.5">
+                  <div className="h-1.5 w-20 rounded-full bg-slate-100">
                     <motion.div
                       className={`h-1.5 rounded-full ${
                         isCompleted
                           ? "bg-green-500"
-                          : "bg-gradient-to-r from-[#a30000] to-[#c9952a]"
+                          : "bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500"
                       }`}
                       style={{ width: `${Math.min(progress, 100)}%` }}
                       layout
                       transition={{ duration: 0.5 }}
                     />
                   </div>
-                  <span className="text-xs text-gray-400 tabular-nums">
+                  <span className="text-xs tabular-nums text-slate-500">
                     {Math.round(progress)}%
                   </span>
                 </div>
                 {isCompleted && (
-                  <span className="text-[11px] bg-green-900/40 text-green-400 px-2 py-0.5 rounded-full border border-green-800/50 font-medium flex-shrink-0">
+                  <span className="flex-shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
                     ✓ ተጠናቋል
                   </span>
                 )}
@@ -1500,11 +1533,11 @@ export default function LecturePlayerPage() {
             </div>
 
             {/* Prev / Next Navigation */}
-            <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-gray-800/50">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
               {prevLecture ? (
                 <Link
                   href={`/courses/${courseId}/lectures/${prevLecture.id}`}
-                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors group min-w-0"
+                  className="group flex min-w-0 items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-violet-700"
                 >
                   <svg
                     className="w-3.5 h-3.5 flex-shrink-0 group-hover:-translate-x-0.5 transition-transform"
@@ -1529,7 +1562,7 @@ export default function LecturePlayerPage() {
 
               <Link
                 href={`/progress/${courseId}`}
-                className="text-[11px] text-gray-500 hover:text-gray-300 transition-colors px-2 py-1 rounded hover:bg-gray-800 flex-shrink-0"
+                className="flex-shrink-0 rounded-lg px-2 py-1 text-[11px] font-medium text-violet-700 transition-colors hover:bg-violet-50"
               >
                 እድገት
               </Link>
@@ -1537,7 +1570,7 @@ export default function LecturePlayerPage() {
               {nextLecture ? (
                 <Link
                   href={`/courses/${courseId}/lectures/${nextLecture.id}`}
-                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors group min-w-0"
+                  className="group flex min-w-0 items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-violet-700"
                 >
                   <span className="truncate max-w-[100px] sm:max-w-[200px]">
                     {nextLecture.title}
@@ -1566,14 +1599,14 @@ export default function LecturePlayerPage() {
         {/* ============================================ */}
         {/* Lecture Sidebar */}
         {/* ============================================ */}
-        <div className="w-full lg:w-[400px] lg:min-w-[400px] bg-white dark:bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-800 flex flex-col max-h-[40vh] lg:max-h-none">
+        <div className="flex max-h-[55vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-7rem)]">
           <div className="flex flex-col flex-1 min-h-0">
-            <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 flex-shrink-0">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
-                course lessons
+            <div className="flex-shrink-0 border-b border-slate-100 bg-gradient-to-r from-cyan-50 via-violet-50 to-pink-50 px-4 py-4">
+              <h3 className="text-sm font-bold text-slate-900">
+                የኮርስ ትምህርቶች
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                {lectures?.lectures.length || 0} lessons
+              <p className="mt-0.5 text-xs text-slate-500">
+                {lectures?.lectures.length || 0} ትምህርቶች
               </p>
             </div>
             <div className="overflow-y-auto flex-1">
@@ -1581,13 +1614,13 @@ export default function LecturePlayerPage() {
                 const isPodcastGroup = group.group === "Podcasts";
                 return (
                   <div key={group.group} className="">
-                    <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 flex items-center justify-between">
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                       <div>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        <p className="text-sm font-semibold text-slate-800">
                           {group.group}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {group.items.length} videos
+                        <p className="text-xs text-slate-500">
+                          {group.items.length} ቪዲዮዎች
                         </p>
                       </div>
                       <button
@@ -1597,7 +1630,7 @@ export default function LecturePlayerPage() {
                             [group.group]: !s[group.group],
                           }))
                         }
-                        className="text-sm text-gray-500 px-2"
+                        className="rounded-lg px-2 text-sm text-slate-500 transition hover:bg-white hover:text-violet-700"
                       >
                         {openGroups[group.group] ? "-" : "+"}
                       </button>
@@ -1616,19 +1649,19 @@ export default function LecturePlayerPage() {
                             <Link
                               key={lec.id}
                               href={`/courses/${courseId}/lectures/${lec.id}`}
-                              className={`flex items-start gap-3 px-4 py-3.5 border-b border-gray-100 dark:border-gray-800 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50 ${
+                              className={`flex items-start gap-3 border-b border-slate-100 px-4 py-3.5 transition-colors hover:bg-violet-50/60 ${
                                 isActive
-                                  ? "bg-primary/5 dark:bg-secondary/5 border-l-2 border-l-secondary"
+                                  ? "border-l-2 border-l-violet-600 bg-violet-50/70"
                                   : "border-l-2 border-l-transparent"
                               }`}
                             >
                               <div
                                 className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 mt-0.5 ${
                                   lecCompleted
-                                    ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                                    ? "bg-emerald-100 text-emerald-700"
                                     : isActive
-                                      ? "bg-secondary text-white"
-                                      : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"
+                                      ? "bg-violet-600 text-white"
+                                      : "bg-slate-100 text-slate-500"
                                 }`}
                               >
                                 {lecCompleted ? (
@@ -1652,19 +1685,19 @@ export default function LecturePlayerPage() {
                                 <p
                                   className={`text-sm leading-snug ${
                                     isActive
-                                      ? "font-semibold text-primary dark:text-secondary"
+                                      ? "font-semibold text-violet-700"
                                       : lecCompleted
-                                        ? "font-medium text-green-700 dark:text-green-400"
-                                        : "font-medium text-gray-700 dark:text-gray-300"
+                                        ? "font-medium text-emerald-700"
+                                        : "font-medium text-slate-700"
                                   }`}
                                 >
                                   {lec.displayTitle}
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                                  <span className="text-xs text-slate-500">
                                     {isPodcastGroup
                                       ? formatDurationMinutes(lec.duration)
-                                      : `Class ${lec.classIndex} • ${formatDurationMinutes(lec.duration)}`}
+                                      : `ክፍል ${lec.classIndex} • ${formatDurationMinutes(lec.duration)}`}
                                   </span>
                                   {lecCompleted && (
                                     <span className="text-xs text-green-500">
@@ -1672,15 +1705,15 @@ export default function LecturePlayerPage() {
                                     </span>
                                   )}
                                   {!lecCompleted && lecPct > 0 && (
-                                    <span className="text-xs text-secondary">
+                                    <span className="text-xs font-medium text-violet-600">
                                       {lecPct}%
                                     </span>
                                   )}
                                 </div>
                                 {!lecCompleted && lecPct > 0 && (
-                                  <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1 mt-1.5">
+                                  <div className="mt-1.5 h-1 w-full rounded-full bg-slate-100">
                                     <div
-                                      className="bg-secondary h-1 rounded-full"
+                                      className="h-1 rounded-full bg-gradient-to-r from-cyan-500 via-violet-600 to-pink-500"
                                       style={{ width: `${lecPct}%` }}
                                     />
                                   </div>
@@ -1689,7 +1722,7 @@ export default function LecturePlayerPage() {
 
                               {isActive && (
                                 <svg
-                                  className="w-4 h-4 text-secondary flex-shrink-0 mt-0.5"
+                                  className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-600"
                                   fill="currentColor"
                                   viewBox="0 0 20 20"
                                 >
@@ -1711,7 +1744,7 @@ export default function LecturePlayerPage() {
 
               {(!lectures?.lectures || lectures.lectures.length === 0) && (
                 <div className="p-6 text-center">
-                  <p className="text-gray-400 text-sm">ምንም ምዕራፎች የሉም</p>
+                  <p className="text-sm text-slate-500">ምንም ምዕራፎች የሉም</p>
                 </div>
               )}
             </div>
@@ -1736,14 +1769,16 @@ export default function LecturePlayerPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-gray-900 rounded-2xl shadow-2xl border border-gray-700 max-w-md w-full overflow-hidden"
+              className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
-                <h2 className="text-white font-semibold">Keyboard Shortcuts</h2>
+              <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                <h2 className="font-semibold text-slate-900">
+                  Keyboard Shortcuts
+                </h2>
                 <button
                   onClick={() => setShowShortcuts(false)}
-                  className="text-gray-400 hover:text-white transition-colors"
+                  className="text-slate-400 transition-colors hover:text-violet-700"
                 >
                   <svg
                     className="w-5 h-5"
@@ -1760,23 +1795,23 @@ export default function LecturePlayerPage() {
                   </svg>
                 </button>
               </div>
-              <div className="p-6 space-y-3">
+              <div className="space-y-3 p-6">
                 {SHORTCUTS.map((sc) => (
                   <div
                     key={sc.key}
                     className="flex items-center justify-between"
                   >
-                    <span className="text-sm text-gray-300">{sc.desc}</span>
-                    <kbd className="px-2.5 py-1 bg-gray-800 text-gray-200 text-xs font-mono rounded-lg border border-gray-700 min-w-[32px] text-center">
+                    <span className="text-sm text-slate-600">{sc.desc}</span>
+                    <kbd className="min-w-[32px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-center font-mono text-xs text-slate-700">
                       {sc.key === "Space" ? "␣" : sc.key}
                     </kbd>
                   </div>
                 ))}
               </div>
-              <div className="px-6 py-3 bg-gray-800/50 text-center">
-                <p className="text-xs text-gray-500">
+              <div className="bg-slate-50 px-6 py-3 text-center">
+                <p className="text-xs text-slate-500">
                   Press{" "}
-                  <kbd className="px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 text-[10px] font-mono">
+                  <kbd className="rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[10px] text-violet-700">
                     ?
                   </kbd>{" "}
                   anytime to toggle
