@@ -227,7 +227,7 @@ export default function CourseDetailPage() {
       ? formatDurationHoursMinutes(actualTotalDuration)
       : course?.duration && course.duration > 0
         ? formatDurationHoursMinutes(course.duration)
-        : "0 ደቂቃ";
+        : "ያልተገለጸ";
 
   if (loading) return <AcademyLoader label="ኮርሱ በመጫን ላይ ነው..." />;
   if (!course)

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authFetchJson } from "@/lib/utils/auth-fetch";
 import { cachedFetch, cachedAuthFetchJson } from "@/lib/utils/cache";
+import AcademyLoader from "@/components/AcademyLoader";
 
 function PaymentForm() {
   const router = useRouter();
@@ -179,16 +180,7 @@ function PaymentForm() {
   }, [token, queryUserId, courseId]);
 
   if (loadingUser) {
-    return (
-      <div className="academy-light-page flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
-        <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
-          <div className="flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent mb-4"></div>
-            <p className="text-lg text-slate-600">Loading payment details...</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <AcademyLoader label="የክፍያ መረጃዎ በመጫን ላይ ነው..." />;
   }
 
   if (!resolvedUserId) {
@@ -229,9 +221,7 @@ function PaymentForm() {
     );
   }
 
-  const courseLabel = course
-    ? `${course.title} — ${(course.currency || "ETB") + " " + course.price}`
-    : "Selected course";
+  const courseLabel = course?.title || "የተመረጠው ኮርስ";
   const isPending = courseStatus === "processing";
   const isActive = courseStatus === "active";
   const isRejected = courseStatus === "rejected";
@@ -244,14 +234,14 @@ function PaymentForm() {
 
   const statusLabel =
     courseStatus === "active"
-      ? "Active access"
+      ? "መዳረሻ ክፍት ነው"
       : courseStatus === "processing"
         ? isPayPalRetry
-          ? "PayPal checkout incomplete"
-          : "Pending approval"
+          ? "PayPal ክፍያ አልተጠናቀቀም"
+          : "በግምገማ ላይ"
         : courseStatus === "rejected"
-          ? "Payment rejected"
-          : "Receipt required";
+          ? "ክፍያው ውድቅ ሆኗል"
+          : "ደረሰኝ ያስፈልጋል";
 
   const statusColor =
     courseStatus === "active"
@@ -430,25 +420,29 @@ function PaymentForm() {
                 </svg>
               </div>
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-violet-700">
-                Secure checkout • ደህንነቱ የተጠበቀ
+                ደህንነቱ የተጠበቀ ክፍያ
               </p>
               <h1 className="mb-2 text-2xl font-bold text-slate-900 sm:text-3xl">
                 {paymentType === "diaspora"
-                  ? "PayPal checkout"
-                  : "Choose how to pay"}
+                  ? "ዓለም አቀፍ ክፍያ"
+                  : step === "type-selection"
+                    ? "ክፍያውን በምን መክፈል ይፈልጋሉ"
+                    : "የሀገር ውስጥ ክፍያ"}
               </h1>
               <p className="mx-auto max-w-md text-sm leading-6 text-slate-600 sm:text-base">
                 {paymentType === "diaspora"
-                  ? "Pay with PayPal or card • በ PayPal ወይም ካርድ ይክፈሉ"
-                  : "Local payment • የአገር ውስጥ ክፍያ"}
+                  ? "በ PayPal ወይም በክሬዲት ካርድ በደህንነት ይክፈሉ።"
+                  : step === "type-selection"
+                    ? "ለእርስዎ የሚስማማውን የክፍያ አማራጭ ይምረጡ።"
+                    : "በ Telebirr ወይም CBE ይክፈሉና ደረሰኙን ያስገቡ።"}
               </p>
-              {paymentType !== "diaspora" && (
+              {paymentType === "local" && (
                 <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   <span className="flex items-center gap-2 text-violet-700">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-cyan-600 to-violet-600 text-[10px] text-white">
                       1
                     </span>{" "}
-                    Payment method
+                    የክፍያ ዘዴ
                   </span>
                   <span className="h-px w-8 bg-slate-200" />
                   <span
@@ -457,28 +451,28 @@ function PaymentForm() {
                     <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px]">
                       2
                     </span>
-                    Your details
+                    ዝርዝሮች
                   </span>
                   <span className="h-px w-8 bg-slate-200" />
                   <span className="hidden sm:inline">
                     <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px]">
                       3
                     </span>
-                    Receipt
+                    ደረሰኝ
                   </span>
                 </div>
               )}
             </div>
 
             {/* Local payment status and receipt context */}
-            {paymentType !== "diaspora" && (
+            {paymentType === "local" && (
               <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-6">
                 <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="mb-1 text-sm uppercase tracking-wider text-violet-700">
-                      Course • ኮርስ
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-violet-700">
+                      ኮርስ
                     </p>
-                    <p className="break-words text-lg font-bold text-slate-900">
+                    <p className="break-words text-base font-bold text-slate-900 sm:text-lg">
                       {courseLabel}
                     </p>
                   </div>
@@ -490,40 +484,42 @@ function PaymentForm() {
                 </div>
                 <div className="mb-4 flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Amount to pay
+                    የክፍያ መጠን
                   </span>
                   <span className="text-xl font-bold text-violet-700 sm:text-2xl">
-                    {(course?.currency || "ETB") + " " + (course?.price ?? "—")}
+                    {(course?.currency || "ETB") === "ETB"
+                      ? `${course?.price?.toLocaleString() ?? "—"} ብር`
+                      : `${course?.currency} ${course?.price?.toLocaleString() ?? "—"}`}
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-slate-600">
                   {courseStatus === "active"
-                    ? "🎉 You already have access to this course. Continue learning from your dashboard."
+                    ? "ይህን ኮርስ ማግኘት ይችላሉ። ከዳሽቦርድዎ መማርዎን ይቀጥሉ።"
                     : courseStatus === "processing"
                       ? isPayPalRetry
-                        ? "PayPal incomplete. Try again. • PayPal አልተጠናቀቀም።"
-                        : "Receipt under review. • ደረሰኙ በግምገማ ላይ ነው።"
+                        ? "የ PayPal ክፍያው አልተጠናቀቀም። እንደገና ይሞክሩ።"
+                        : "ደረሰኙ በግምገማ ላይ ነው።"
                       : courseStatus === "rejected"
-                        ? "Receipt rejected. Try again. • ደረሰኙ ውድቅ ሆኗል።"
+                        ? "ደረሰኙ ውድቅ ሆኗል። ዝርዝሩን ያረጋግጡና እንደገና ይላኩ።"
                         : queryUserId
-                          ? "📋 Complete payment for your new registration by uploading a receipt."
-                          : "Upload receipt after payment. • ከከፈሉ በኋላ ደረሰኝ ይጫኑ።"}
+                          ? "ክፍያ ከፈጸሙ በኋላ ደረሰኙን ይላኩ።"
+                          : "ክፍያውን ከፈጸሙ በኋላ ደረሰኝ ያስገቡ።"}
                 </p>
                 {(courseStatus === "active" ||
                   courseStatus === "processing" ||
                   courseStatus === "rejected") && (
                   <div className="mt-4 rounded-xl border border-violet-100 bg-white p-4">
                     <p className="mb-2 font-semibold text-violet-700">
-                      Status • ሁኔታ
+                      የክፍያ ሁኔታ
                     </p>
                     <p className="text-sm text-slate-600">
                       {courseStatus === "active"
-                        ? "Access is active. • መዳረሻ ክፍት ነው።"
+                        ? "መዳረሻ ክፍት ነው።"
                         : courseStatus === "processing"
                           ? isPayPalRetry
-                            ? "PayPal did not complete the previous checkout. You can start a new payment attempt below."
-                            : "Receipt under review. • ደረሰኙ በግምገማ ላይ ነው።"
-                          : "Receipt rejected. Try again. • ደረሰኙ ውድቅ ሆኗል።"}
+                            ? "የ PayPal ክፍያውን ከታች እንደገና መጀመር ይችላሉ።"
+                            : "ደረሰኙ በግምገማ ላይ ነው።"
+                          : "አዲስ ደረሰኝ ይላኩ።"}
                     </p>
                   </div>
                 )}
@@ -546,101 +542,89 @@ function PaymentForm() {
                 </svg>
               </div>
               <h2 className="mb-1 text-2xl font-bold text-slate-900">
-                Receipt sent • ደረሰኝ ተልኳል
+                ደረሰኝዎ ተልኳል
               </h2>
-              <p className="text-sm text-slate-600">Under review • በግምገማ ላይ</p>
+              <p className="text-sm text-slate-600">በግምገማ ላይ ነው</p>
             </div>
 
             {/* Payment Summary Card */}
             <div className="mb-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
               <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-violet-700">
-                Payment • ክፍያ
+                የክፍያ ዝርዝር
               </p>
 
               <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-slate-400 text-sm">Name • ስም</span>
+                <span className="text-sm text-slate-500">ስም</span>
                 <span className="text-right text-sm font-semibold text-slate-800">
                   {fullName || profile?.fullName || "—"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-slate-400 text-sm">Course • ኮርስ</span>
+                <span className="text-sm text-slate-500">ኮርስ</span>
                 <span className="text-right text-sm font-semibold text-slate-800">
-                  {course?.title || "Selected Course"}
+                  {course?.title || "የተመረጠው ኮርስ"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-1 border-b border-slate-200 py-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-slate-400 text-sm">Amount • መጠን</span>
+                <span className="text-sm text-slate-500">የክፍያ መጠን</span>
                 <span className="text-lg font-bold text-violet-700">
-                  {(course?.currency || "ETB") + " " + (course?.price ?? "—")}
+                  {(course?.currency || "ETB") === "ETB"
+                    ? `${course?.price?.toLocaleString() ?? "—"} ብር`
+                    : `${course?.currency} ${course?.price?.toLocaleString() ?? "—"}`}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-sm text-slate-500">Status • ሁኔታ</span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-900/40 border border-amber-600/50 text-amber-300 text-xs font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                  Reviewing • በግምገማ ላይ
+                <span className="text-sm text-slate-500">ሁኔታ</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500"></span>
+                  በግምገማ ላይ
                 </span>
               </div>
             </div>
 
             {/* Next Steps */}
-            <div className="mb-6 rounded-2xl border border-secondary/20 bg-primary-dark/60 p-4 sm:p-6">
-              <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-accent">
-                <span className="text-lg">👣</span> Next Steps
+            <div className="mb-6 rounded-2xl border border-violet-100 bg-violet-50/60 p-4 sm:p-6">
+              <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-violet-800">
+                <span className="text-lg">👣</span> ቀጣይ እርምጃዎች
               </p>
               <ul className="space-y-3">
-                <li className="flex items-start gap-3 text-sm text-slate-300">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-900/50 border border-blue-700 flex items-center justify-center text-blue-300 text-xs font-bold">
+                <li className="flex items-start gap-3 text-sm text-slate-600">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-violet-200 bg-white text-xs font-bold text-violet-700">
                     1
                   </span>
-                  <span>
-                    Our admin team will review your payment receipt for{" "}
-                    <strong className="text-white">
-                      {course?.title || "the course"}
-                    </strong>
-                    .
-                  </span>
+                  <span>የክፍያ ደረሰኝዎ በአስተዳዳሪያችን ይመረመራል።</span>
                 </li>
-                <li className="flex items-start gap-3 text-sm text-slate-300">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-900/50 border border-blue-700 flex items-center justify-center text-blue-300 text-xs font-bold">
+                <li className="flex items-start gap-3 text-sm text-slate-600">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-violet-200 bg-white text-xs font-bold text-violet-700">
                     2
                   </span>
-                  <span>
-                    Once your payment is{" "}
-                    <strong className="text-emerald-400">approved</strong>, your
-                    course access will be activated automatically.
-                  </span>
+                  <span>ክፍያው ከጸደቀ በኋላ የኮርሱ መዳረሻ ይከፈታል።</span>
                 </li>
-                <li className="flex items-start gap-3 text-sm text-slate-300">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-900/50 border border-blue-700 flex items-center justify-center text-blue-300 text-xs font-bold">
+                <li className="flex items-start gap-3 text-sm text-slate-600">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-violet-200 bg-white text-xs font-bold text-violet-700">
                     3
                   </span>
-                  <span>
-                    You can then{" "}
-                    <strong className="text-accent">start learning</strong> and
-                    access all course materials from your dashboard.
-                  </span>
+                  <span>ከዚያ ከዳሽቦርድዎ ትምህርቱን መጀመር ይችላሉ።</span>
                 </li>
               </ul>
             </div>
 
             {/* Waiting Message */}
-            <div className="mb-6 rounded-xl border border-secondary/20 bg-white/[0.05] p-3 text-center sm:p-4">
-              <p className="text-sm leading-relaxed text-white/70">
-                Please wait for approval. • እባክዎ ይጠብቁ።
+            <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center sm:p-4">
+              <p className="text-sm leading-relaxed text-slate-600">
+                እባክዎ ክፍያው እስኪጸድቅ ይጠብቁ።
               </p>
             </div>
 
             <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               <button
                 onClick={() => router.push(redirectTo as string)}
-                className="w-full rounded-lg bg-gradient-to-r from-secondary to-accent px-6 py-3 font-semibold text-primary-dark transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-secondary/30 sm:w-auto"
+                className="w-full rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-600/20 sm:w-auto"
               >
-                Dashboard • ዳሽቦርድ
+                ወደ ዳሽቦርድ ይሂዱ
               </button>
               <button
                 onClick={() => {
@@ -650,20 +634,20 @@ function PaymentForm() {
                   setPaymentType(null);
                   setMessage(null);
                 }}
-                className="w-full rounded-lg border border-secondary/60 px-6 py-3 font-semibold text-accent transition-all duration-300 hover:bg-secondary/10 sm:w-auto"
+                className="w-full rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 sm:w-auto"
               >
-                New receipt • አዲስ ደረሰኝ
+                አዲስ ደረሰኝ ይላኩ
               </button>
             </div>
           </div>
         ) : showStatusOnly ? (
-          <div className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-slate-700 p-8 backdrop-blur animate-fadeIn">
-            <div className="text-center mb-6">
+          <div className="animate-fadeIn rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <div className="mb-6 text-center">
               <div
-                className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg ${
+                className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg ${
                   isRejected
-                    ? "bg-red-500 shadow-red-500/30"
-                    : "bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-emerald-500/30"
+                    ? "bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/20"
+                    : "bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 shadow-violet-500/20"
                 }`}
               >
                 <svg
@@ -679,84 +663,90 @@ function PaymentForm() {
                 </svg>
               </div>
               <h2
-                className={`text-2xl font-bold mb-1 ${isRejected ? "text-red-100" : "text-emerald-100"}`}
+                className={`mb-1 text-2xl font-bold ${isRejected ? "text-rose-700" : "text-slate-900"}`}
               >
                 {isRejected
-                  ? "🚫 Payment Not Approved"
+                  ? "ክፍያው አልጸደቀም"
                   : isActive
-                    ? "🎉 Payment Approved"
-                    : "⏳ Payment Pending Review"}
+                    ? "ክፍያው ጸድቋል"
+                    : "ክፍያው በግምገማ ላይ ነው"}
               </h2>
               <p
-                className={`text-sm ${isRejected ? "text-red-200/80" : "text-emerald-200/80"}`}
+                className={`text-sm ${isRejected ? "text-rose-700" : "text-slate-600"}`}
               >
                 {isRejected
-                  ? "Our team reviewed your submission and did not approve the payment. Please re-submit a valid receipt or contact support for help."
+                  ? "የክፍያ ማረጋገጫው አልጸደቀም። ዝርዝሩን ያረጋግጡና አዲስ ደረሰኝ ይላኩ።"
                   : isActive
-                    ? "Your payment has been approved and your course access is now active."
+                    ? "ክፍያዎ ጸድቋል፤ ኮርሱን መማር ይችላሉ።"
                     : isRejected
-                      ? "Your payment receipt was rejected by our team. Please upload a corrected receipt or contact support for assistance."
-                      : "Your receipt is under review. We will notify you once approval is complete."}
+                      ? "እባክዎ ትክክለኛ ደረሰኝ እንደገና ይላኩ።"
+                      : "ደረሰኝዎ እየተገመገመ ነው። ከጸደቀ በኋላ እናሳውቅዎታለን።"}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-700 border border-slate-600 p-6 mb-6 space-y-4">
-              <p className="text-accent font-semibold text-sm uppercase tracking-wider mb-3">
-                📄 Payment Summary
+            <div className="mb-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-violet-700">
+                📄 የክፍያ ዝርዝር
               </p>
 
-              <div className="flex items-center justify-between py-2 border-b border-slate-600/50">
-                <span className="text-slate-400 text-sm">👤 Student Name</span>
-                <span className="text-white font-semibold text-sm text-right">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-2">
+                <span className="text-sm text-slate-500">👤 ተማሪ</span>
+                <span className="text-right text-sm font-semibold text-slate-800">
                   {fullName || profile?.fullName || "—"}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between py-2 border-b border-slate-600/50">
-                <span className="text-slate-400 text-sm">📚 Course</span>
-                <span className="text-white font-semibold text-sm text-right">
-                  {course?.title || "Selected Course"}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-2">
+                <span className="text-sm text-slate-500">📚 ኮርስ</span>
+                <span className="text-right text-sm font-semibold text-slate-800">
+                  {course?.title || "የተመረጠው ኮርስ"}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between py-2 border-b border-slate-600/50">
-                <span className="text-slate-400 text-sm">💰 Amount</span>
-                <span className="text-accent font-bold text-lg">
-                  {(course?.currency || "ETB") + " " + (course?.price ?? "—")}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 py-2">
+                <span className="text-sm text-slate-500">💰 መጠን</span>
+                <span className="text-lg font-bold text-violet-700">
+                  {(course?.currency || "ETB") === "ETB"
+                    ? `${course?.price?.toLocaleString() ?? "—"} ብር`
+                    : `${course?.currency} ${course?.price?.toLocaleString() ?? "—"}`}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between py-2">
-                <span className="text-slate-400 text-sm">📊 Status</span>
+              <div className="flex items-center justify-between gap-3 py-2">
+                <span className="text-sm text-slate-500">📊 ሁኔታ</span>
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                     isActive
-                      ? "bg-emerald-900/30 border border-emerald-600/50 text-emerald-300"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                       : isRejected
-                        ? "bg-red-900/30 border border-red-600/50 text-red-300"
-                        : "bg-amber-900/40 border border-amber-600/50 text-amber-300"
+                        ? "border-rose-200 bg-rose-50 text-rose-700"
+                        : "border-amber-200 bg-amber-50 text-amber-800"
                   }`}
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      isRejected ? "bg-red-400" : "bg-amber-400"
-                    } animate-pulse`}
+                      isActive
+                        ? "bg-emerald-500"
+                        : isRejected
+                          ? "bg-rose-500"
+                          : "bg-amber-500"
+                    }`}
                   ></span>
                   {isActive
-                    ? "Approved"
+                    ? "ጸድቋል"
                     : isRejected
-                      ? "Rejected"
-                      : "Reviewing"}
+                      ? "ውድቅ ሆኗል"
+                      : "በግምገማ ላይ"}
                 </span>
               </div>
             </div>
 
-            <div className="flex justify-center gap-3 flex-wrap">
+            <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
               <button
                 onClick={() => router.push(redirectTo as string)}
-                className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all duration-300"
+                className="rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-600/20"
               >
-                ← Back to Dashboard
+                ← ወደ ዳሽቦርድ ተመለስ
               </button>
               {isRejected ? (
                 <button
@@ -769,60 +759,69 @@ function PaymentForm() {
                     setMessage(null);
                     setError(null);
                   }}
-                  className="px-6 py-3 border-2 border-red-500 text-red-300 rounded-full font-semibold hover:bg-red-500/10 transition-all duration-300 w-full sm:w-auto"
+                  className="w-full rounded-xl border border-rose-300 bg-white px-6 py-3 font-semibold text-rose-700 transition hover:bg-rose-50 sm:w-auto"
                 >
-                  Upload New Receipt
+                  አዲስ ደረሰኝ ይላኩ
                 </button>
               ) : isActive ? (
                 <button
                   onClick={() => router.push(`/courses/${courseId}`)}
-                  className="px-6 py-3 border-2 border-emerald-500 text-emerald-300 rounded-full font-semibold hover:bg-emerald-500/10 transition-all duration-300"
+                  className="rounded-xl border border-emerald-300 bg-white px-6 py-3 font-semibold text-emerald-700 transition hover:bg-emerald-50"
                 >
-                  Open Course
+                  ኮርሱን ይክፈቱ
                 </button>
               ) : null}
             </div>
           </div>
         ) : step === "type-selection" ? (
-          <div className="space-y-6">
-            <div className="text-center mb-8">
-              <p className="text-2xl font-semibold text-slate-900 sm:text-3xl">
-                Select a payment method
-              </p>
-              <p className="mx-auto mt-3 max-w-2xl text-slate-600 sm:text-base leading-7">
-                You can pay locally with Telebirr or CBE Birr, or continue to
-                PayPal for an international card payment.
-              </p>
-            </div>
+          <div className="space-y-5">
+            {course && (
+              <div className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="font-semibold text-slate-800">{course.title}</p>
+                <p className="font-bold text-violet-700">
+                  {(course.currency || "ETB") === "ETB" ? "ብር " : `${course.currency} `}
+                  {course.price.toLocaleString()}
+                </p>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => proceedToDetails("local")}
-                className="group relative flex min-h-[170px] w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-500/10"
+                className="group relative flex min-h-44 w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-cyan-300 hover:shadow-xl hover:shadow-cyan-900/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-200"
               >
                 <div className="flex items-start gap-4">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white transition-transform duration-200 group-hover:scale-105">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white shadow-md shadow-cyan-700/15 transition-transform duration-200 group-hover:scale-105">
                     <svg
-                      className="h-7 w-7"
-                      fill="currentColor"
+                      className="h-6 w-6"
+                      fill="none"
                       viewBox="0 0 24 24"
+                      stroke="currentColor"
                     >
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.8}
+                        d="M3 7h18M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zm1 12h5"
+                      />
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-slate-900">
-                      Telebirr or CBE Birr
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-600">
-                      Local payment with receipt upload
+                    <h2 className="text-lg font-bold text-slate-900">
+                      የሀገር ውስጥ ክፍያ
+                    </h2>
+                    <p className="mt-1 text-sm font-medium text-slate-600">
+                      Telebirr ወይም CBE Birr
+                    </p>
+                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                      ከከፈሉ በኋላ የክፍያ ደረሰኝ ይላኩ።
                     </p>
                   </div>
                 </div>
 
-                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-violet-700">
-                  Pay locally{" "}
+                <span className="mt-5 inline-flex w-full items-center justify-between border-t border-slate-100 pt-4 text-sm font-bold text-cyan-700">
+                  የሀገር ውስጥ ክፍያ ይምረጡ
                   <span className="text-lg transition-transform group-hover:translate-x-1">
                     →
                   </span>
@@ -832,30 +831,39 @@ function PaymentForm() {
               <button
                 type="button"
                 onClick={() => proceedToDetails("diaspora")}
-                className="group relative flex min-h-[170px] w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 ease-out hover:-translate-y-1 hover:border-pink-300 hover:shadow-lg hover:shadow-pink-500/10"
+                className="group relative flex min-h-44 w-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-pink-300 hover:shadow-xl hover:shadow-pink-900/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pink-200"
               >
                 <div className="flex items-start gap-4">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-600 to-pink-500 text-white transition-transform duration-200 group-hover:scale-105">
+                  <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 text-white shadow-md shadow-pink-700/15 transition-transform duration-200 group-hover:scale-105">
                     <svg
-                      className="h-7 w-7"
-                      fill="currentColor"
+                      className="h-6 w-6"
+                      fill="none"
                       viewBox="0 0 24 24"
+                      stroke="currentColor"
                     >
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.8}
+                        d="M3 8h18M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zm3 9h4"
+                      />
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-slate-900">
-                      PayPal or card
-                    </h3>
-                    <p className="mt-2 text-sm text-slate-600">
-                      International checkout with PayPal
+                    <h2 className="text-lg font-bold text-slate-900">
+                      ዓለም አቀፍ ክፍያ
+                    </h2>
+                    <p className="mt-1 text-sm font-medium text-slate-600">
+                      PayPal
+                    </p>
+                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                      በ PayPal ወይም በክሬዲት ካርድ በደህንነት ይክፈሉ።
                     </p>
                   </div>
                 </div>
 
-                <span className="mt-6 inline-flex items-center justify-between text-sm font-semibold text-pink-700">
-                  Continue to PayPal{" "}
+                <span className="mt-5 inline-flex w-full items-center justify-between border-t border-slate-100 pt-4 text-sm font-bold text-pink-700">
+                  PayPal ይምረጡ
                   <span className="text-lg transition-transform group-hover:translate-x-1">
                     →
                   </span>
@@ -863,13 +871,13 @@ function PaymentForm() {
               </button>
             </div>
 
-            <div className="flex gap-3">
+            <div className="text-center">
               <button
                 type="button"
                 onClick={() => router.push(redirectTo as string)}
-                className="w-full rounded-2xl border border-slate-700 bg-slate-900/90 px-6 py-3 text-sm font-semibold text-slate-300 transition duration-200 hover:bg-slate-800"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-500 transition hover:text-violet-700"
               >
-                Back to course
+                ← ወደ ኮርሱ ተመለስ
               </button>
             </div>
           </div>
@@ -877,68 +885,78 @@ function PaymentForm() {
           <div className="space-y-6">
             {/* Payment Methods for Local */}
             {paymentType === "local" && (
-              <div className="space-y-4">
-                <p className="text-slate-300 text-sm font-semibold">
-                  Choose your local payment method
+              <div className="space-y-5">
+                <p className="text-sm font-semibold text-slate-700">
+                  በየትኛው የሀገር ውስጥ ዘዴ መክፈል ይፈልጋሉ?
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
+                    type="button"
                     onClick={() => setLocalChannel("telebirr")}
-                    className={`p-4 rounded-lg border-2 transition-all duration-300 text-left ${
+                    className={`rounded-2xl border p-4 text-left transition ${
                       localChannel === "telebirr"
-                        ? "border-accent bg-accent/10"
-                        : "border-slate-600 bg-slate-800/50 hover:border-slate-500"
+                        ? "border-violet-400 bg-violet-50 ring-2 ring-violet-100"
+                        : "border-slate-200 bg-white hover:border-violet-200"
                     }`}
                   >
-                    <p className="font-bold text-white flex items-center gap-2">
+                    <p className="flex items-center gap-2 font-bold text-slate-900">
                       <span className="text-lg">📱</span> Telebirr
                     </p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Scan QR or send the amount
+                    <p className="mt-1 text-xs text-slate-500">
+                      ወደ Telebirr ቁጥር ይላኩ
                     </p>
                   </button>
                   <button
+                    type="button"
                     onClick={() => setLocalChannel("cbbirr")}
-                    className={`p-4 rounded-lg border-2 transition-all duration-300 text-left ${
+                    className={`rounded-2xl border p-4 text-left transition ${
                       localChannel === "cbbirr"
-                        ? "border-accent bg-accent/10"
-                        : "border-slate-600 bg-slate-800/50 hover:border-slate-500"
+                        ? "border-violet-400 bg-violet-50 ring-2 ring-violet-100"
+                        : "border-slate-200 bg-white hover:border-violet-200"
                     }`}
                   >
-                    <p className="font-bold text-white flex items-center gap-2">
+                    <p className="flex items-center gap-2 font-bold text-slate-900">
                       <span className="text-lg">🏦</span> CBE Birr
                     </p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Transfer using CBE Birr
+                    <p className="mt-1 text-xs text-slate-500">
+                      በንግድ ባንክ ይክፈሉ
                     </p>
                   </button>
                 </div>
 
                 {/* Display Selected Local Payment Method */}
-                <div className="p-6 border border-slate-600 rounded-2xl bg-slate-800/50 backdrop-blur">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
                   {localChannel === "telebirr" ? (
                     <div key="telebirr-details">
-                      <p className="font-bold text-accent mb-2 flex items-center gap-2">
-                        <span className="text-2xl">💰</span> Pay with Telebirr
+                      <p className="mb-2 flex items-center gap-2 font-bold text-slate-900">
+                        <span className="text-2xl">💰</span> በ Telebirr ይክፈሉ
                       </p>
-                      <p className="text-slate-300 text-sm mt-2">
-                        Scan the QR code or send the exact amount to:{" "}
-                        <span className="font-mono font-bold text-accent">
-                          +2519XXXXXXX
+                      <p className="mt-2 text-sm text-slate-600">
+                        የሚከፈለውን ትክክለኛ መጠን ወደዚህ ቁጥር ይላኩ፦{" "}
+                        <span className="font-mono font-bold text-violet-700">
+                          09009090
                         </span>
                       </p>
-                      <p className="mt-3 text-sm text-slate-200">
-                        <span className="font-semibold text-accent">
-                          Amount:
-                        </span>{" "}
-                        <span className="text-lg font-bold">
-                          {(course?.currency || "ETB") + " " + course?.price}
-                        </span>
-                      </p>
-                      <div className="mt-4 p-4 bg-slate-900 rounded-lg border border-slate-600 inline-block">
+                      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                        <p className="text-slate-600">
+                          የመለያ ስም:{" "}
+                          <span className="font-semibold text-slate-900">
+                            Adonay TikTok Academy
+                          </span>
+                        </p>
+                        <p className="mt-2 text-slate-600">
+                          የክፍያ መጠን:{" "}
+                          <span className="text-lg font-bold text-violet-700">
+                            {(course?.currency || "ETB") === "ETB"
+                              ? `${course?.price?.toLocaleString()} ብር`
+                              : `${course?.currency} ${course?.price?.toLocaleString()}`}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="mt-4 inline-block rounded-xl border border-slate-200 bg-white p-3">
                         <Image
                           src="/telebirr qrcode.jpeg"
-                          alt="telebirr-qr"
+                          alt="Telebirr payment QR code"
                           width={192}
                           height={192}
                           className="object-contain"
@@ -948,40 +966,40 @@ function PaymentForm() {
                     </div>
                   ) : (
                     <div key="cbbirr-details">
-                      <p className="font-bold text-accent mb-2 flex items-center gap-2">
-                        <span className="text-2xl">🏦</span> Pay with CBE Birr
+                      <p className="mb-2 flex items-center gap-2 font-bold text-slate-900">
+                        <span className="text-2xl">🏦</span> በ CBE Birr ይክፈሉ
                       </p>
-                      <p className="text-slate-300 text-sm mt-2">
-                        Send the exact amount to this account:
+                      <p className="mt-2 text-sm text-slate-600">
+                        የሚከፈለውን ትክክለኛ መጠን ወደዚህ የባንክ ሂሳብ ይላኩ።
                       </p>
-                      <div className="mt-3 space-y-2 text-sm text-slate-200">
-                        <p>
-                          <span className="font-semibold text-accent">
-                            Account Name:
-                          </span>{" "}
-                          Adonay TikTok Academy
+                      <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                        <p className="text-slate-600">
+                          የሂሳብ ስም:{" "}
+                          <span className="font-semibold text-slate-900">
+                            Adonay TikTok Academy
+                          </span>
                         </p>
-                        <p>
-                          <span className="font-semibold text-accent">
-                            Account Number:
-                          </span>{" "}
-                          XXXXXXXXXXXX
+                        <p className="text-slate-600">
+                          የሂሳብ ቁጥር:{" "}
+                          <span className="font-mono font-bold text-violet-700">
+                            100078787878
+                          </span>
                         </p>
-                        <p>
-                          <span className="font-semibold text-accent">
-                            Bank:
-                          </span>{" "}
-                          Commercial Bank of Ethiopia
+                        <p className="text-slate-600">
+                          ባንክ:{" "}
+                          <span className="font-medium text-slate-900">
+                            Commercial Bank of Ethiopia
+                          </span>
+                        </p>
+                        <p className="border-t border-slate-100 pt-3 text-slate-600">
+                          የክፍያ መጠን:{" "}
+                          <span className="text-lg font-bold text-violet-700">
+                            {(course?.currency || "ETB") === "ETB"
+                              ? `${course?.price?.toLocaleString()} ብር`
+                              : `${course?.currency} ${course?.price?.toLocaleString()}`}
+                          </span>
                         </p>
                       </div>
-                      <p className="mt-4 text-sm text-slate-200">
-                        <span className="font-semibold text-accent">
-                          Amount:
-                        </span>{" "}
-                        <span className="text-lg font-bold">
-                          {(course?.currency || "ETB") + " " + course?.price}
-                        </span>
-                      </p>
                     </div>
                   )}
                 </div>
@@ -990,44 +1008,44 @@ function PaymentForm() {
 
             {/* Global users go directly to the PayPal checkout page. */}
             {paymentType === "diaspora" && (
-              <div className="overflow-hidden rounded-3xl border border-blue-300/30 bg-gradient-to-br from-blue-950 via-slate-950 to-slate-900 shadow-2xl shadow-blue-950/30">
-                <div className="border-b border-white/10 px-5 py-5 sm:px-7">
+              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5">
+                <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0070ba] text-xl font-black italic text-white shadow-lg shadow-blue-950/40">
                         P
                       </div>
                       <div>
-                        <p className="text-lg font-bold text-white">PayPal</p>
-                        <p className="text-xs text-blue-200/70">
-                          Global payment • ዓለም አቀፍ ክፍያ
+                        <p className="text-lg font-bold text-slate-900">PayPal</p>
+                        <p className="text-xs text-slate-500">
+                          ዓለም አቀፍ ክፍያ
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
-                      Secure checkout
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                      ደህንነቱ የተጠበቀ
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-6 px-5 py-6 sm:px-7 sm:py-8">
                   <div>
-                    <p className="text-sm text-slate-400">You are paying</p>
-                    <p className="mt-1 text-lg font-semibold text-white">
+                    <p className="text-sm text-slate-500">የኮርሱ ስም</p>
+                    <p className="mt-1 text-lg font-semibold text-slate-900">
                       {course?.title || "Selected course"}
                     </p>
                   </div>
 
-                  <div className="flex items-end justify-between gap-4 rounded-2xl border border-blue-300/20 bg-blue-400/[0.08] p-5">
+                  <div className="flex items-end justify-between gap-4 rounded-2xl border border-violet-100 bg-gradient-to-r from-cyan-50 to-violet-50 p-5">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-200/70">
-                        Total today • ዛሬ የሚከፈል
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
+                        ዛሬ የሚከፈለው
                       </p>
-                      <p className="mt-2 text-sm text-slate-400">
-                        Converted from ETB
+                      <p className="mt-2 text-sm text-slate-500">
+                        ከብር ወደ ዶላር ተቀይሯል
                       </p>
                     </div>
-                    <p className="text-3xl font-bold tracking-tight text-white">
+                    <p className="text-2xl font-bold tracking-tight text-violet-700 sm:text-3xl">
                       USD{" "}
                       {course?.price
                         ? (course.price * 0.012).toFixed(2)
@@ -1035,23 +1053,20 @@ function PaymentForm() {
                     </p>
                   </div>
 
-                  <div className="grid gap-3 text-sm text-slate-300 sm:grid-cols-3">
+                  <div className="grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-emerald-300">✓</span> No receipt •
-                      ደረሰኝ የለም
+                      <span className="text-emerald-600">✓</span> ደረሰኝ አያስፈልግም
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-emerald-300">✓</span> PayPal or card
-                      • ካርድ
+                      <span className="text-emerald-600">✓</span> PayPal ወይም ካርድ
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-emerald-300">✓</span> Encrypted
-                      payment
+                      <span className="text-emerald-600">✓</span> ደህንነቱ የተጠበቀ
                     </div>
                   </div>
 
                   {error && (
-                    <div className="rounded-xl border border-red-400/30 bg-red-950/50 p-3 text-sm text-red-200">
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
                       {error}
                     </div>
                   )}
@@ -1060,19 +1075,16 @@ function PaymentForm() {
                     type="button"
                     onClick={startPayPalPayment}
                     disabled={loading || courseStatus !== "none"}
-                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#ffc439] px-5 py-4 text-base font-bold text-[#142c48] shadow-lg shadow-blue-950/30 transition hover:-translate-y-0.5 hover:bg-[#ffcf55] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#ffc439] px-5 py-4 text-base font-bold text-[#142c48] shadow-md shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffcf55] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {loading ? (
                       <>
                         <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#142c48] border-t-transparent" />
-                        Opening PayPal...
+                        PayPal በመክፈት ላይ...
                       </>
                     ) : (
                       <span className="leading-5">
-                        Continue to PayPal
-                        <span className="block text-xs font-semibold opacity-70">
-                          ወደ PayPal ይቀጥሉ
-                        </span>
+                        ወደ PayPal ይቀጥሉ
                       </span>
                     )}
                   </button>
@@ -1084,9 +1096,9 @@ function PaymentForm() {
                       setStep("type-selection");
                       setError(null);
                     }}
-                    className="w-full text-center text-sm font-semibold text-blue-200/80 transition hover:text-white"
+                    className="w-full text-center text-sm font-semibold text-slate-500 transition hover:text-violet-700"
                   >
-                    Back to payment methods
+                    ወደ ክፍያ ዘዴዎች ተመለስ
                   </button>
                 </div>
               </div>
@@ -1094,33 +1106,33 @@ function PaymentForm() {
 
             {/* Contact details are needed only for local receipt payments. */}
             {paymentType === "local" && (
-              <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-700 p-6 border border-slate-600">
-                <p className="text-slate-300 text-sm mb-4 flex items-center gap-2">
-                  <span className="text-lg">📋</span> Confirm your details
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <span className="text-lg">📋</span> የክፍያ መረጃዎን ያረጋግጡ
                 </p>
                 <div className="grid gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-accent mb-2">
-                      Full name
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      ሙሉ ስም
                     </label>
                     <input
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full rounded-lg border-2 border-slate-600 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-accent focus:outline-none transition-colors text-sm"
-                      placeholder="Enter your full name"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
+                      placeholder="ሙሉ ስምዎን ያስገቡ"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-accent mb-2">
-                      Phone number
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      ስልክ ቁጥር
                     </label>
                     <input
                       type="text"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                      className="w-full rounded-lg border-2 border-slate-600 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-accent focus:outline-none transition-colors text-sm"
-                      placeholder="Enter your phone number"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100"
+                      placeholder="ስልክ ቁጥርዎን ያስገቡ"
                     />
                   </div>
                 </div>
@@ -1128,7 +1140,7 @@ function PaymentForm() {
             )}
 
             {paymentType === "local" && error && (
-              <div className="p-4 rounded-lg bg-red-900/30 border border-red-700/50 text-red-300 text-sm flex items-start gap-3">
+              <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                 <svg
                   className="w-5 h-5 flex-shrink-0 mt-0.5"
                   fill="currentColor"
@@ -1149,9 +1161,9 @@ function PaymentForm() {
                 <button
                   onClick={handleContinue}
                   disabled={loading || courseStatus !== "none"}
-                  className="flex-1 rounded-lg bg-gradient-to-r from-accent to-secondary px-5 py-3 text-primary-dark transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent/30 disabled:cursor-not-allowed disabled:opacity-50 font-bold"
+                  className="min-h-12 flex-1 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-5 py-3 font-bold text-white shadow-md shadow-violet-700/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Continue to receipt upload
+                  ወደ ደረሰኝ መጫን ይቀጥሉ
                 </button>
                 <button
                   onClick={() => {
@@ -1159,33 +1171,33 @@ function PaymentForm() {
                     setStep("type-selection");
                     setError(null);
                   }}
-                  className="rounded-lg border border-white/20 px-5 py-3 text-white/75 transition-all duration-300 hover:border-secondary hover:bg-white/10 font-semibold"
+                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
                 >
-                  Change payment method
+                  የክፍያ ዘዴ ቀይር
                 </button>
               </div>
             )}
           </div>
         ) : step === "receipt" ? (
           <div className="space-y-5 animate-fadeIn">
-            <div className="rounded-3xl border border-secondary/20 bg-primary-dark/70 p-4 shadow-2xl shadow-primary-dark/20 ring-1 ring-white/5 sm:p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-slate-400 text-xs font-semibold uppercase tracking-[0.24em]">
-                    Step 3 • ደረሰኝ
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">
+                    ደረጃ 3 • ደረሰኝ
                   </p>
-                  <h3 className="mt-2 text-xl font-semibold text-white sm:text-3xl">
-                    Upload receipt • ደረሰኝ ይጫኑ
+                  <h3 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
+                    የክፍያ ደረሰኝዎን ያስገቡ
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-accent sm:px-4 sm:text-xs">
-                  <span className="h-2.5 w-2.5 rounded-full bg-accent animate-pulse" />
-                  Secure upload
+                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 sm:px-4">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  ደህንነቱ የተጠበቀ ማስገቢያ
                 </div>
               </div>
 
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/65 sm:text-base sm:leading-7">
-                Clear image, max 5MB. • ግልጽ ምስል፣ ከ5MB በታች።
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                ግልጽ የክፍያ ማረጋገጫ ምስል ይምረጡ። ከ5MB በታች መሆን አለበት።
               </p>
 
               <div className="mt-6">
@@ -1198,10 +1210,10 @@ function PaymentForm() {
                 />
                 <label
                   htmlFor="file-input"
-                  className="group block cursor-pointer rounded-3xl border border-white/15 bg-white/[0.04] px-4 py-8 text-center shadow-xl shadow-primary-dark/20 transition duration-200 hover:border-accent hover:bg-white/[0.08] sm:px-5 sm:py-10"
+                  className="group block cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center transition hover:border-violet-400 hover:bg-violet-50 sm:px-5 sm:py-10"
                 >
                   <svg
-                    className="mx-auto mb-4 h-12 w-12 text-white/45 transition duration-200 group-hover:text-accent sm:h-14 sm:w-14"
+                    className="mx-auto mb-4 h-12 w-12 text-violet-500 transition duration-200 group-hover:text-pink-600 sm:h-14 sm:w-14"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -1213,32 +1225,32 @@ function PaymentForm() {
                       d="M12 4v16m8-8H4"
                     />
                   </svg>
-                  <p className="text-base font-semibold text-white sm:text-lg">
-                    Add receipt • ደረሰኝ ይጫኑ
+                  <p className="text-base font-semibold text-slate-800 sm:text-lg">
+                    የደረሰኝ ምስል ይምረጡ
                   </p>
-                  <p className="mt-2 text-sm text-slate-400">
-                    PNG, JPG, GIF • 5MB
+                  <p className="mt-2 text-sm text-slate-500">
+                    PNG, JPG, GIF • እስከ 5MB
                   </p>
                 </label>
               </div>
 
               {file && (
-                <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-3 shadow-inner shadow-primary-dark/20 sm:p-4">
+                <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-slate-200 font-semibold truncate">
+                      <p className="truncate font-semibold text-slate-800">
                         {file.name}
                       </p>
                       <p className="mt-1 text-sm text-slate-500">
                         {(file.size / 1024 / 1024).toFixed(2)} MB
                       </p>
                     </div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-emerald-900/30 px-3 py-2 text-emerald-200 text-xs font-semibold">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                      Ready • ዝግጁ
+                    <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                      ዝግጁ
                     </div>
                   </div>
-                  <div className="mt-4 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950">
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <Image
                       src={filePreviewUrl ?? ""}
                       alt="Receipt preview"
@@ -1253,9 +1265,9 @@ function PaymentForm() {
             </div>
 
             {error && (
-              <div className="rounded-3xl border border-red-700/40 bg-red-950/80 p-4 text-sm text-red-200 shadow-sm">
+              <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-2xl bg-red-700/20 text-red-300">
+                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
                     !
                   </span>
                   <p>{error}</p>
@@ -1264,9 +1276,9 @@ function PaymentForm() {
             )}
 
             {message && (
-              <div className="rounded-3xl border border-emerald-700/40 bg-emerald-950/80 p-4 text-sm text-emerald-200 shadow-sm">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-2xl bg-emerald-700/20 text-emerald-200">
+                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                     ✓
                   </span>
                   <p>{message}</p>
@@ -1279,26 +1291,26 @@ function PaymentForm() {
                 type="button"
                 onClick={uploadReceipt}
                 disabled={loading || courseStatus !== "none"}
-                className="inline-flex items-center justify-center gap-3 rounded-3xl bg-gradient-to-r from-accent to-secondary px-6 py-3 text-sm font-semibold text-slate-950 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-accent/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-violet-700/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
                     <span className="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-slate-950 border-t-transparent" />
-                    Uploading... • በመጫን ላይ
+                    በመላክ ላይ...
                   </>
                 ) : (
                   <>
                     <span className="text-lg">🚀</span>
-                    Submit • ይላኩ
+                    ደረሰኙን ይላኩ
                   </>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setStep("details")}
-                className="rounded-3xl border border-slate-700 bg-slate-900/95 px-6 py-3 text-sm font-semibold text-slate-200 transition duration-200 hover:border-accent hover:text-white"
+                className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
               >
-                Back • ተመለስ
+                ተመለስ
               </button>
             </div>
           </div>
@@ -1314,16 +1326,7 @@ export default function PaymentPage() {
   return (
     <Suspense
       fallback={
-        <div className="academy-light-page flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12">
-          <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-violet-950/5">
-            <div className="flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent"></div>
-              <p className="text-slate-300 text-lg mt-4">
-                Loading payment page...
-              </p>
-            </div>
-          </div>
-        </div>
+        <AcademyLoader label="የክፍያ ገጹ በመጫን ላይ ነው..." />
       }
     >
       <PaymentForm />
