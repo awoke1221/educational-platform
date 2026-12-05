@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import BrandPartnerCarousel from "@/components/BrandPartnerCarousel";
 import BrandAgreementCarousel from "@/components/BrandAgreementCarousel";
 
@@ -14,7 +15,10 @@ const careerMetrics = [
   { value: "554.6M+", label: "ጠቅላላ ላይኮች" },
   { value: "1.3B+", label: "እይታዎች በሁለት ወራት" },
   { value: "728M+", label: "እይታዎች በአንድ ወር" },
-  { value: "12", label: "የብራንድ አምባሳደር ትብብሮች" },
+  {
+    value: "",
+    label: "ከ 12 ትላልቅ ካምፓኒዎች ጋር የብራንድ አምባሳደር ስምምነቶች",
+  },
 ];
 
 const expertiseAreas = [
@@ -30,7 +34,6 @@ const expertiseAreas = [
 ];
 
 const awards = [
-  "የ2025 TikToker of the Year ሽልማት",
   "በአንድ ምሽት አራት ሽልማቶችን የማግኘት ስኬት",
   "በዲጂታል ይዘት ፈጠራና በማህበራዊ ሚዲያ ተፅዕኖ ያገኘው እውቅና",
 ];
@@ -117,14 +120,22 @@ export default function AboutPage() {
             key={metric.label}
             className={`rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-lg shadow-slate-900/5 ${
               index === careerMetrics.length - 1
-                ? "col-span-2 flex items-center justify-center gap-4 text-left md:col-span-1 md:flex-col md:text-center"
+                ? "col-span-2 flex items-center justify-center text-center md:col-span-1"
                 : "text-center"
             }`}
           >
-            <p className="bg-gradient-to-r from-cyan-700 via-violet-700 to-pink-600 bg-clip-text text-2xl font-black text-transparent sm:text-3xl">
-              {metric.value}
-            </p>
-            <p className="mt-2 max-w-36 text-xs font-medium leading-5 text-slate-500 sm:text-sm">
+            {metric.value && (
+              <p className="bg-gradient-to-r from-cyan-700 via-violet-700 to-pink-600 bg-clip-text text-2xl font-black text-transparent sm:text-3xl">
+                {metric.value}
+              </p>
+            )}
+            <p
+              className={`text-xs leading-5 text-slate-500 sm:text-sm ${
+                metric.value
+                  ? "mt-2 max-w-36 font-medium"
+                  : "max-w-48 font-semibold"
+              }`}
+            >
               {metric.label}
             </p>
           </div>
@@ -229,7 +240,23 @@ export default function AboutPage() {
               የሥራ ውጤት የታየበት ጉዞ
             </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+              <div className="relative aspect-[4/5]">
+                <Image
+                  src="/2025 tiktok creative award.jpg"
+                  alt="አዶናይ ብርሃኔ የ2025 TikTok Creative Award ሽልማት ሲቀበል"
+                  fill
+                  sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 360px"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                <p className="absolute inset-x-0 bottom-0 p-4 text-sm font-bold leading-6 text-white">
+                  የ2025 TikTok Creative Award ሽልማት
+                </p>
+              </div>
+            </article>
+            <div className="grid gap-3">
             {awards.map((award) => (
               <article
                 key={award}
@@ -243,7 +270,30 @@ export default function AboutPage() {
                 </p>
               </article>
             ))}
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 rounded-3xl border border-violet-100 bg-gradient-to-br from-white via-cyan-50 to-violet-50 p-6 shadow-lg shadow-violet-900/5 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
+          <div className="max-w-3xl">
+            <SectionLabel>የተማሪዎች የስኬት ታሪኮች</SectionLabel>
+            <h2 className="mt-3 text-2xl font-black text-slate-900 sm:text-3xl">
+              ከትምህርት ወደ እውነተኛ ውጤት
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+              ተማሪዎች የተማሩትን በተግባር በመተግበር በይዘት ፈጠራ፣ በታዳሚ ዕድገት እና
+              በግል ብራንድ ግንባታ አስደናቂ ውጤቶችን እያስመዘገቡ ነው።
+            </p>
+          </div>
+          <Link
+            href="/testimonials"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-900/15 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+          >
+            የተማሪዎችን ስኬት ይመልከቱ
+            <span aria-hidden="true">←</span>
+          </Link>
         </div>
       </section>
 
