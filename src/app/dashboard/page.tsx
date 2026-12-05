@@ -167,6 +167,11 @@ export default function DashboardPage() {
   const [inPersonRegistrations, setInPersonRegistrations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   const pendingCount = enrollments.filter(
     (enr) =>
@@ -174,6 +179,46 @@ export default function DashboardPage() {
       enr.status === "processing" ||
       enr.paymentStatus === "rejected",
   ).length;
+
+  const handleSetPassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordMessage("");
+    setPasswordSaving(true);
+
+    try {
+      const { response, data } = await authFetchJson("/api/user/password", {
+        method: "PUT",
+        body: JSON.stringify({
+          newPassword,
+          confirmPassword,
+          refreshToken: localStorage.getItem("refreshToken"),
+        }),
+      });
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Unable to update your password.");
+      }
+
+      const tokens = data.data?.tokens;
+      if (tokens?.accessToken) localStorage.setItem("token", tokens.accessToken);
+      if (tokens?.refreshToken)
+        localStorage.setItem("refreshToken", tokens.refreshToken);
+      if (tokens?.expiresAt)
+        localStorage.setItem("tokenExpiresAt", String(tokens.expiresAt));
+
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordMessage("Password updated successfully.");
+    } catch (error) {
+      setPasswordMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to update your password.",
+      );
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
 
   useEffect(() => {
     const t = localStorage.getItem("token");
@@ -259,12 +304,12 @@ export default function DashboardPage() {
               />
             </svg>
           </div>
-          <p className="text-gray-500 dark:text-gray-400 mb-6 text-lg">
+          <p className="mb-6 text-lg text-slate-600">
             Please sign in
           </p>
           <Link
             href="/auth/login"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#5c0000] to-[#a30000] text-white px-8 py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#a30000]/25 hover:-translate-y-0.5 transition-all duration-300"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5"
           >
             Sign In
             <svg
@@ -311,14 +356,14 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="academy-light-page min-h-screen bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.16),_transparent_45%),linear-gradient(135deg,_#080403_0%,_#0f0a08_45%,_#140d0b_100%)] text-white">
+    <div className="academy-light-page min-h-screen bg-gradient-to-br from-slate-50 via-white to-cyan-50 text-slate-900">
       {/* Header */}
-      <div className="text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(195,115,15,0.12),_transparent_55%)]" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[320px] bg-[#a30000]/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10">
+      <div className="relative overflow-hidden border-b border-slate-200/80 bg-white/80">
+        <div className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-cyan-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 -top-32 h-72 w-72 rounded-full bg-violet-200/40 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 py-6 sm:py-8">
           <motion.h1
-            className="text-2xl sm:text-3xl font-bold"
+            className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
@@ -326,7 +371,7 @@ export default function DashboardPage() {
             My Learning Dashboard
           </motion.h1>
           <motion.p
-            className="text-white/70 text-sm mt-1"
+            className="mt-1 text-sm text-slate-600"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.15 }}
@@ -336,16 +381,16 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 -mt-6 relative z-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-5 sm:py-7">
         <motion.div
-          className="mb-8 rounded-[28px] border border-[#c9952a]/20 bg-gradient-to-br from-[#140d0b] via-[#1a110c] to-[#2a160d] p-6 shadow-[0_25px_70px_rgba(0,0,0,0.3)]"
+          className="mb-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5 sm:p-5"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#ef4444]/25 to-[#c9952a]/25 ring-1 ring-[#c9952a]/30">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 ring-4 ring-violet-50 sm:h-16 sm:w-16">
                 {profile?.profileImage ? (
                   <img
                     src={profile.profileImage}
@@ -353,92 +398,180 @@ export default function DashboardPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="text-lg font-semibold text-[#f5c96b]">
+                  <span className="text-lg font-semibold text-white">
                     {getInitials(profile?.fullName || profile?.email)}
                   </span>
                 )}
               </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#c9952a]">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-600">
                   Profile Overview
                 </p>
-                <h2 className="mt-1 text-xl font-semibold text-white">
+                <h2 className="mt-1 truncate text-lg font-semibold text-slate-900 sm:text-xl">
                   {profile?.fullName || "User Name"}
                 </h2>
-                <p className="text-sm text-[#f5e7c4]/70">
+                <p className="truncate text-sm text-slate-500">
                   {profile?.email || "No email available"}
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#c9952a]">
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Role
                 </p>
-                <p className="mt-1 text-sm font-medium text-white">
+                <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
                   {profile?.role || "Learner"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#c9952a]">
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Phone
                 </p>
-                <p className="mt-1 text-sm font-medium text-white">
+                <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
                   {profile?.phoneNumber || "—"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#c9952a]">
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Joined
                 </p>
-                <p className="mt-1 text-sm font-medium text-white">
+                <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
                   {formatDate(profile?.createdAt)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#c9952a]">
+              <div className="rounded-xl bg-slate-50 px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Status
                 </p>
-                <p className="mt-1 text-sm font-medium text-white">
-                  {profile?.isActive === false ? "Inactive" : "Active"}
+                <p className="mt-0.5 truncate text-sm font-medium text-slate-800">
+                  <span
+                    className={`inline-flex items-center gap-1.5 ${
+                      profile?.isActive === false
+                        ? "text-rose-600"
+                        : "text-emerald-600"
+                    }`}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    {profile?.isActive === false ? "Inactive" : "Active"}
+                  </span>
                 </p>
               </div>
             </div>
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <p className="text-sm text-slate-500">
+              Account security and learning progress
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setPasswordOpen((open) => !open);
+                setPasswordMessage("");
+              }}
+              className="inline-flex items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100"
+            >
+              {passwordOpen ? "Close" : "Set password"}
+            </button>
+          </div>
         </motion.div>
 
+        {passwordOpen && (
+          <form
+            onSubmit={handleSetPassword}
+            className="mb-5 rounded-2xl border border-violet-100 bg-white p-4 shadow-sm sm:p-5"
+          >
+            <div className="mb-4">
+              <h2 className="font-semibold text-slate-900">Account password</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Choose a password with at least 8 characters.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-medium text-slate-700">
+                New password
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-900 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                />
+              </label>
+              <label className="text-sm font-medium text-slate-700">
+                Confirm password
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-900 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                />
+              </label>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={passwordSaving}
+                className="rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/15 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {passwordSaving ? "Saving..." : "Save password"}
+              </button>
+              {passwordMessage && (
+                <p
+                  role="status"
+                  className={`text-sm ${
+                    passwordMessage.includes("successfully")
+                      ? "text-emerald-600"
+                      : "text-rose-600"
+                  }`}
+                >
+                  {passwordMessage}
+                </p>
+              )}
+            </div>
+          </form>
+        )}
+
         {inPersonRegistrations.length > 0 && (
-          <div className="mb-8 rounded-[24px] border border-[#c9952a]/20 bg-[#140d0b]/90 p-5 shadow-[0_16px_48px_rgba(0,0,0,0.22)]">
-            <h2 className="mb-4 text-lg font-semibold text-[#f5c96b]">
+          <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <h2 className="mb-4 text-lg font-semibold text-slate-900">
               In-person training status
             </h2>
             <div className="space-y-3">
               {inPersonRegistrations.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[18px] border border-[#c9952a]/20 bg-[#1a120d] p-4"
+                  className="rounded-xl border border-slate-100 bg-slate-50 p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-sm font-semibold text-slate-900">
                         {item.course_id || "In-person training"}
                       </p>
-                      <p className="text-xs text-[#f5e7c4]/70">
+                      <p className="text-xs text-slate-500">
                         Status: {item.registration_status || "Pending"}
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#2b2018] px-3 py-1 text-xs text-[#f5e7c4]">
+                    <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-medium text-violet-700">
                       {item.payment_status || "Pending"}
                     </span>
                   </div>
                   {item.coupon_code ? (
-                    <div className="mt-3 rounded-lg border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">
+                    <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
                       <p className="font-semibold">Your coupon code</p>
                       <p className="mt-1 font-mono">{item.coupon_code}</p>
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm text-[#f5e7c4]/70">
+                    <p className="mt-3 text-sm text-slate-500">
                       Your payment is being reviewed. Once approved, your coupon
                       code will appear here.
                     </p>
@@ -451,17 +584,17 @@ export default function DashboardPage() {
 
         {/* Stats Cards */}
         {stats && (
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
+          <StaggerContainer className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {statsData.map((s, i) => (
               <StaggerItem key={i}>
-                <div className="rounded-[24px] border border-[#c9952a]/20 bg-[#140d0b]/90 p-5 shadow-[0_14px_45px_rgba(0,0,0,0.22)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(0,0,0,0.28)]">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-[#ef4444]/20 to-[#c9952a]/20 mb-3 mx-auto">
+                <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-4">
+                  <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-50 to-violet-100">
                     {s.icon(true)}
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold text-[#f5c96b] text-center">
+                  <div className="text-center text-2xl font-bold text-slate-900 sm:text-3xl">
                     <AnimatedCounter to={s.value} duration={2000} />
                   </div>
-                  <div className="text-xs text-[#f5e7c4]/70 text-center mt-1">
+                  <div className="mt-1 text-center text-xs text-slate-500">
                     {s.label}
                   </div>
                 </div>
@@ -472,22 +605,22 @@ export default function DashboardPage() {
 
         {/* Enrolled Courses */}
         <AnimatedSection direction="up">
-          <h2 className="font-semibold text-lg mb-4 text-[#f5c96b] flex items-center gap-2">
-            <span className="w-1.5 h-5 bg-gradient-to-b from-[#ef4444] to-[#c9952a] rounded-full inline-block" />
+          <h2 className="mb-4 flex items-center gap-2 font-semibold text-lg text-slate-900">
+            <span className="inline-block h-5 w-1.5 rounded-full bg-gradient-to-b from-cyan-500 to-violet-600" />
             My Enrolled Courses
           </h2>
         </AnimatedSection>
 
         {enrollments.length === 0 ? (
           <motion.div
-            className="text-center py-16 rounded-[24px] border border-[#c9952a]/20 bg-[#140d0b]/85 shadow-[0_16px_50px_rgba(0,0,0,0.24)]"
+            className="rounded-2xl border border-slate-200 bg-white py-12 text-center shadow-sm"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
             <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center ring-1 ring-primary/20">
               <svg
-                className="w-10 h-10 text-primary dark:text-gray-300"
+                className="h-10 w-10 text-violet-500"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -500,35 +633,35 @@ export default function DashboardPage() {
                 />
               </svg>
             </div>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
+            <p className="mb-6 text-slate-500">
               You haven’t enrolled in any course yet.
             </p>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-[#5c0000] to-[#a30000] text-white px-8 py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-[#a30000]/25 hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 px-6 py-3 font-semibold text-white shadow-md shadow-violet-500/15 transition hover:-translate-y-0.5"
             >
               Browse Courses
             </Link>
           </motion.div>
         ) : (
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <StaggerContainer className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {enrollments.map((enr) => {
               const progress =
                 enr.completionPercentage || enr.progressPercentage || 0;
               return (
                 <StaggerItem key={enr.id}>
-                  <div className="rounded-[24px] border border-[#c9952a]/20 bg-[#140d0b]/90 p-5 shadow-[0_16px_48px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_55px_rgba(0,0,0,0.28)] group">
+                  <div className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                     <Link
                       href={`/courses/${enr.course?.id || enr.courseId}`}
                       className="block"
                     >
-                      <div className="h-36 rounded-[20px] bg-gradient-to-br from-[#8a0000] via-[#a30000] to-[#c9952a] flex items-center justify-center mb-4 relative overflow-hidden">
-                        <span className="text-white text-3xl font-bold relative z-10">
+                      <div className="relative mb-3 flex h-28 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500">
+                        <span className="relative z-10 text-3xl font-bold text-white">
                           {enr.course?.title?.charAt(0) || "?"}
                         </span>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 to-transparent" />
                       </div>
-                      <h3 className="font-semibold text-sm mb-3 text-[#f5e7c4] group-hover:text-[#f5c96b] transition-colors line-clamp-1">
+                      <h3 className="mb-3 line-clamp-1 text-sm font-semibold text-slate-800 transition-colors group-hover:text-violet-700">
                         {enr.course?.title}
                       </h3>
                     </Link>
@@ -539,18 +672,18 @@ export default function DashboardPage() {
                         size={48}
                         strokeWidth={4}
                       >
-                        <span className="text-[10px] font-bold text-[#f5c96b]">
+                        <span className="text-[10px] font-bold text-violet-700">
                           {Math.round(progress)}%
                         </span>
                       </ProgressRing>
                       <div className="flex-1 min-w-0">
-                        <div className="w-full bg-[#2b2018] rounded-full h-1.5">
+                        <div className="h-1.5 w-full rounded-full bg-slate-100">
                           <div
                             className="bg-gradient-to-r from-secondary to-accent h-1.5 rounded-full transition-all duration-700"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
-                        <p className="text-[11px] text-[#f5e7c4]/70 mt-1">
+                        <p className="mt-1 text-[11px] text-slate-500">
                           {Math.round(progress)}% completed
                         </p>
                       </div>
@@ -574,7 +707,7 @@ export default function DashboardPage() {
                     {enr.status === "active" && (
                       <Link
                         href={`/courses/${enr.course?.id || enr.courseId}`}
-                        className="block w-full text-center bg-gradient-to-r from-[#a30000] to-[#c9952a] text-white text-sm py-2.5 rounded-xl font-medium hover:shadow-lg hover:shadow-[#c9952a]/25 hover:-translate-y-0.5 transition-all duration-300"
+                        className="block w-full rounded-xl bg-gradient-to-r from-cyan-600 via-violet-600 to-pink-600 py-2.5 text-center text-sm font-semibold text-white shadow-sm shadow-violet-500/15 transition hover:-translate-y-0.5"
                       >
                         Watch Video →
                       </Link>

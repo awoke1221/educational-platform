@@ -71,6 +71,20 @@ export const changePasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const setPasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(128, "Password must not exceed 128 characters"),
+    confirmPassword: z.string(),
+    refreshToken: z.string().optional(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 // ============================================
 // USER PROFILE SCHEMAS
 // ============================================
@@ -287,6 +301,7 @@ export const updateProgressSchema = z.object({
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type CreateCourseInput = z.infer<typeof createCourseSchema>;
 export type CreateLectureInput = z.infer<typeof createLectureSchema>;
